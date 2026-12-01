@@ -639,8 +639,8 @@ function animGuy(g,dt,t,instant){
 
 /* ================= THE COP (cop.glb, rigged in Mixamo) ================= */
 let COP=null,copP=null,copStat='not started';
-const CEL=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=gl_FragColor.rgb/cb; float lm=max(max(lt.r,lt.g),lt.b); vec3 hue=lt/max(lm,1e-4); vec3 col; if(lm>2.2){col=cb*lt;} else if(lm<0.4){col=cb*mix(hue,vec3(0.5,0.38,1.0),0.55)*0.3;} else if(lm<1.3){col=cb*hue;} else {col=cb*hue*1.3;} gl_FragColor.rgb=col; }\n#include <tonemapping_fragment>');};
-const CEL_RIM=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=gl_FragColor.rgb/cb; float lm=max(max(lt.r,lt.g),lt.b); vec3 hue=lt/max(lm,1e-4); vec3 col; if(lm>2.2){col=cb*lt;} else if(lm<0.4){col=cb*mix(hue,vec3(0.5,0.38,1.0),0.55)*0.3;} else if(lm<1.3){col=cb*hue;} else {col=cb*hue*1.3;} gl_FragColor.rgb=col; } { float rim=1.0-abs(dot(normalize(normal),normalize(vViewPosition))); gl_FragColor.rgb+=step(0.6,rim)*vec3(0.2,0.95,1.0)*0.6; }\n#include <tonemapping_fragment>');};
+const CEL=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=max(gl_FragColor.rgb-totalEmissiveRadiance,vec3(0.0))/cb; float lm=max(max(lt.r,lt.g),lt.b); vec3 hue=lt/max(lm,1e-4); hue=hue/max(max(hue.r,hue.g),max(hue.b,1e-4)); vec3 col; if(lm<0.35){col=cb*mix(hue,vec3(0.45,0.35,1.0),0.6)*0.28;} else if(lm<1.1){col=cb*mix(hue,vec3(1.0),0.15)*0.82;} else {col=cb*mix(hue,vec3(1.0),0.3)*1.05;} gl_FragColor.rgb=col+totalEmissiveRadiance; }\n#include <tonemapping_fragment>');};
+const CEL_RIM=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=max(gl_FragColor.rgb-totalEmissiveRadiance,vec3(0.0))/cb; float lm=max(max(lt.r,lt.g),lt.b); vec3 hue=lt/max(lm,1e-4); hue=hue/max(max(hue.r,hue.g),max(hue.b,1e-4)); vec3 col; if(lm<0.35){col=cb*mix(hue,vec3(0.45,0.35,1.0),0.6)*0.28;} else if(lm<1.1){col=cb*mix(hue,vec3(1.0),0.15)*0.82;} else {col=cb*mix(hue,vec3(1.0),0.3)*1.05;} gl_FragColor.rgb=col+totalEmissiveRadiance; } { float rim=1.0-abs(dot(normalize(normal),normalize(vViewPosition))); gl_FragColor.rgb+=step(0.6,rim)*vec3(0.2,0.95,1.0)*0.6; }\n#include <tonemapping_fragment>');};
 const GRAD=(()=>{const d=new Uint8Array([95,95,110,255,175,172,180,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;})();
 function parallelTraverse(a,b,cb){cb(a,b);for(let i=0;i<a.children.length;i++)parallelTraverse(a.children[i],b.children[i],cb);}
 function skClone(src){const clone=src.clone(),sm=new Map(),cm=new Map();parallelTraverse(src,clone,(a,b)=>{sm.set(b,a);cm.set(a,b);});
@@ -813,12 +813,12 @@ function doorMarker(g,x,z,label){const d=new THREE.Group();d.position.set(x,0,z)
  return {grp:d,panel:new THREE.Object3D(),glow,lamp,x,z:z+.3};}
 const BK=1.2; // Blender room scale so it fits the game's guys (~2.1 m tall)
 function buildGlbBar(){const k=BK,g=new THREE.Group();BAR.scale.setScalar(k);BAR.position.y=-0.05*k;g.add(BAR);if(!barEnv)makeEnv();
- addLight(g,0xff1a1a,2.2,10*k,0,3*k,0.5*k);addLight(g,0xff2fa8,3.2,9*k,-2.5*k,2.8*k,-3*k);addLight(g,0xff2fa8,2.4,8*k,2.8*k,2.6*k,3.5*k);addLight(g,0x22e8ff,3.0,8*k,-2.6*k,2.4*k,2.6*k);addLight(g,0x22e8ff,2.6,8*k,2.4*k,2.8*k,-2.2*k);addLight(g,0x4f7bff,1.8,7*k,-2.2*k,2.6*k,-4.3*k);
+ addLight(g,0xff1a1a,1.1,10*k,0,3.2*k,0.5*k);addLight(g,0xff2fa8,1.5,9*k,-2.5*k,3*k,-3*k);addLight(g,0xff2fa8,1.2,8*k,2.8*k,3*k,3.5*k);addLight(g,0x22e8ff,1.4,8*k,-2.6*k,3*k,2.6*k);addLight(g,0x22e8ff,1.2,8*k,2.4*k,3*k,-2.2*k);addLight(g,0x4f7bff,1.0,7*k,-2.2*k,2.6*k,-4.3*k);
  const dr=doorMarker(g,1.95*k,-5.84*k,'THE TUNNEL →');
  const C=(x,z,r)=>({x:x*k,z:z*k,r:r*k}),Bx=(x0,x1,z0,z1)=>({x0:x0*k,x1:x1*k,z0:z0*k,z1:z1*k}),N=(x,z,y,ry)=>[x*k,z*k,y*k,ry];
  return {g,glb:true,W:8*k,D:12*k,col:[C(-2.48,-4.92,2.02)],
   boxes:[Bx(2.01,2.95,-4.25,-0.96),Bx(1.81,2.29,-3.61,-1.42),Bx(-2.79,-1.32,-.55,2.05),Bx(2.81,4.02,-5.44,-3.38),Bx(3.44,3.85,-5.8,-5.37),Bx(3.18,3.92,.57,1.33),Bx(3.24,4.23,1.95,2.85),Bx(2.83,3.85,4.81,5.83),Bx(-3.93,-3.0,3.39,4.17),Bx(-4.04,-3.44,4.25,4.85),Bx(-.06,.54,-5.95,-5.35),Bx(1.34,1.93,5.12,5.71),Bx(.64,1.24,-5.92,-5.32)],
-  door:dr,bg:0x0c1030,fog:[0x0c1030,16*k,40*k],hemi:[0x9a7cff,0x1a0614,.22],sun:[0xffd0e0,.6],start:[0.69*k,4.75*k],stage:{x:-2.48*k,z:-4.92*k},env:barEnv,camMaxY:3.0*k+.3,
+  door:dr,bg:0x0c1030,fog:[0x0c1030,16*k,40*k],hemi:[0x9a7cff,0x1a0614,.3],sun:[0xffd0e0,.55],start:[0.69*k,4.75*k],stage:{x:-2.48*k,z:-4.92*k},env:barEnv,camMaxY:3.0*k+.3,
   npcPos:{sheriff:N(0.2,-1.6,0,0),buck:N(-1.92,-3.74,.32,.45),gus:N(3.53,-3.08,0,-1.57),chet:N(-2.24,3.03,0,Math.PI),isaiah:N(2.44,-0.33,0,-1.57)}};}
 const SIL_LINES=['Door\'s open.','...','Lost?','Keep walking, cowboy.','Took a wrong turn?','Mm.','Boots off in here.'];
 
@@ -1088,7 +1088,7 @@ async function goRoom(i){dooring=true;SFX.door();clearBubs();if(tagEl){tagEl.rem
 /* ===== GLOW: bright pixels bleed light (bloom) ===== */
 const GLOW={on:!IS_MOBILE,rt1:null,rt2:null,ex:null,bl:null,w:0,h:0,
  init(){const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
-  this.ex=new THREE.ShaderMaterial({uniforms:{t:{value:null}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(max(c.r,c.g),c.b);gl_FragColor=vec4(c*smoothstep(0.78,1.0,l),1.0);}',depthTest:false,depthWrite:false});
+  this.ex=new THREE.ShaderMaterial({uniforms:{t:{value:null}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(max(c.r,c.g),c.b);gl_FragColor=vec4(c*smoothstep(0.9,1.0,l),1.0);}',depthTest:false,depthWrite:false});
   this.bl=new THREE.ShaderMaterial({uniforms:{t:{value:null},dir:{value:new THREE.Vector2()}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform vec2 dir;void main(){vec3 s=texture2D(t,vUv).rgb*0.227;s+=texture2D(t,vUv+dir*1.38).rgb*0.316;s+=texture2D(t,vUv-dir*1.38).rgb*0.316;s+=texture2D(t,vUv+dir*3.23).rgb*0.07;s+=texture2D(t,vUv-dir*3.23).rgb*0.07;gl_FragColor=vec4(s,1.0);}',depthTest:false,depthWrite:false});},
  size(W,H){const w=Math.max(1,W>>2),h=Math.max(1,H>>2);if(this.rt1&&this.w===w&&this.h===h)return;if(this.rt1){this.rt1.dispose();this.rt2.dispose();}
   this.rt1=new THREE.WebGLRenderTarget(w,h);this.rt2=new THREE.WebGLRenderTarget(w,h);this.w=w;this.h=h;},
@@ -1124,7 +1124,7 @@ void main(){vec4 col=texture2D(tColor,vUv);float dc=lin(texture2D(tDepth,vUv).x)
   renderer.setRenderTarget(this.nt);renderer.setClearColor(0x000000,1);renderer.clear();renderer.render(scene,camera);camera.layers.enable(1);for(const x of hid)x.visible=true;
   scene.overrideMaterial=null;scene.background=bg;renderer.shadowMap.autoUpdate=au;
   this.mat.uniforms.near.value=camera.near;this.mat.uniforms.far.value=camera.far;
-  if(GLOW.on){try{this.mat.uniforms.tGlow.value=GLOW.run(this.rt.texture,this.quad,this.qs,this.qc,this.rt.width,this.rt.height);this.mat.uniforms.glow.value=1.25;}catch(e){console.error(e);GLOW.on=false;this.mat.uniforms.glow.value=0;}}else this.mat.uniforms.glow.value=0;
+  if(GLOW.on){try{this.mat.uniforms.tGlow.value=GLOW.run(this.rt.texture,this.quad,this.qs,this.qc,this.rt.width,this.rt.height);this.mat.uniforms.glow.value=0.9;}catch(e){console.error(e);GLOW.on=false;this.mat.uniforms.glow.value=0;}}else this.mat.uniforms.glow.value=0;
   renderer.setRenderTarget(null);renderer.render(this.qs,this.qc);}catch(e){console.error(e);this.on=false;renderer.setRenderTarget(null);scene.overrideMaterial=null;renderer.render(scene,camera);}}
 };
 window.JDBG={POST,scene,camera,renderer,get npcs(){return npcs},get player(){return player},get COP(){return COP}};
