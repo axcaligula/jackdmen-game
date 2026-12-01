@@ -290,6 +290,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 <div class="modal" id="mOpt"><div class="card"><button class="x" data-close>✕</button><h2 class="imp">Options</h2>
 <div class="field"><b>CHEAT CODE</b><div style="display:flex;gap:8px"><input class="txt" id="cheatIn" maxlength="20" placeholder="Enter code" autocomplete="off"><button class="btn" id="cheatGo" style="font-size:18px;padding:8px 16px">Enter</button></div><p id="cheatMsg" style="margin:0"></p></div>
 <div class="field"><b>ROOMS</b><div class="chips" id="roomPick"></div><p id="barStat" style="margin:0;font-size:14px;color:#c9d6ff;overflow-wrap:anywhere"></p><button class="chip" id="barRetry" hidden>Retry loading the Blender bar</button></div>
+<div class="field"><b>NEON GLOW</b><button class="chip" id="glowTog">Glow: on</button><p style="margin:0;font-size:13px;color:#c9d6ff">Turn off if the game runs slow on your phone.</p></div>
 <button class="btn dark" id="optNew" style="font-size:18px">Start a new game</button></div></div>
 <div class="modal" id="mEnd"><div class="card" style="text-align:center"><img class="logo" data-logo alt="" style="margin:auto;width:180px"><h2 class="imp" style="font-size:54px">You're Jack'd.</h2><p style="font-size:18px;color:#fff">Boots. Brass. Working class.</p><p id="endStats"></p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn grn" id="keep">Keep playing</button><button class="btn dark" id="newGame">New game</button></div></div></div>
 
@@ -638,7 +639,8 @@ function animGuy(g,dt,t,instant){
 
 /* ================= THE COP (cop.glb, rigged in Mixamo) ================= */
 let COP=null,copP=null,copStat='not started';
-const CEL=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=gl_FragColor.rgb/cb; float lm=max(max(lt.r,lt.g),lt.b); float q=lm<0.32?0.26:(lm<0.78?0.6:1.0); if(lm>1.5)q=lm; gl_FragColor.rgb=cb*(lt/max(lm,1e-4))*q; }\n#include <tonemapping_fragment>');};
+const CEL=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=gl_FragColor.rgb/cb; float lm=max(max(lt.r,lt.g),lt.b); vec3 hue=lt/max(lm,1e-4); vec3 col; if(lm>2.2){col=cb*lt;} else if(lm<0.4){col=cb*mix(hue,vec3(0.5,0.38,1.0),0.55)*0.3;} else if(lm<1.3){col=cb*hue;} else {col=cb*hue*1.3;} gl_FragColor.rgb=col; }\n#include <tonemapping_fragment>');};
+const CEL_RIM=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=gl_FragColor.rgb/cb; float lm=max(max(lt.r,lt.g),lt.b); vec3 hue=lt/max(lm,1e-4); vec3 col; if(lm>2.2){col=cb*lt;} else if(lm<0.4){col=cb*mix(hue,vec3(0.5,0.38,1.0),0.55)*0.3;} else if(lm<1.3){col=cb*hue;} else {col=cb*hue*1.3;} gl_FragColor.rgb=col; } { float rim=1.0-abs(dot(normalize(normal),normalize(vViewPosition))); gl_FragColor.rgb+=step(0.6,rim)*vec3(0.2,0.95,1.0)*0.6; }\n#include <tonemapping_fragment>');};
 const GRAD=(()=>{const d=new Uint8Array([95,95,110,255,175,172,180,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;})();
 function parallelTraverse(a,b,cb){cb(a,b);for(let i=0;i<a.children.length;i++)parallelTraverse(a.children[i],b.children[i],cb);}
 function skClone(src){const clone=src.clone(),sm=new Map(),cm=new Map();parallelTraverse(src,clone,(a,b)=>{sm.set(b,a);cm.set(a,b);});
@@ -654,7 +656,7 @@ function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
  if(!isFinite(minY)||maxY-minY<1e-4){const box=new THREE.Box3().setFromObject(src);minY=box.min.y;maxY=box.max.y;}
  const k=2.0/(maxY-minY);
  for(const o of meshes){const om=o.material;const map=om.map||null;if(map)map.encoding=THREE.sRGBEncoding;
-  o.material=new THREE.MeshToonMaterial({color:0xffffff,map,gradientMap:GRAD,skinning:true});o.material.onBeforeCompile=CEL;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+  o.material=new THREE.MeshToonMaterial({color:0xffffff,map,gradientMap:GRAD,skinning:true});o.material.onBeforeCompile=CEL_RIM;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
   const lm=new THREE.MeshBasicMaterial({color:0x0b0d18,side:THREE.BackSide,skinning:true});
   lm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <beginnormal_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>').replace('#include <project_vertex>','#include <project_vertex>\n { vec4 vn = modelViewMatrix * vec4(normalize(objectNormal),0.0); gl_Position.xy += normalize(vn.xy) * 0.004 * gl_Position.w; }');};
   const ol=new THREE.SkinnedMesh(o.geometry,lm);ol.bind(o.skeleton,o.bindMatrix);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;ol.userData.outline=true;ol.layers.set(1);/* hull disabled: the ink pass outlines the cops */}
@@ -811,12 +813,12 @@ function doorMarker(g,x,z,label){const d=new THREE.Group();d.position.set(x,0,z)
  return {grp:d,panel:new THREE.Object3D(),glow,lamp,x,z:z+.3};}
 const BK=1.2; // Blender room scale so it fits the game's guys (~2.1 m tall)
 function buildGlbBar(){const k=BK,g=new THREE.Group();BAR.scale.setScalar(k);BAR.position.y=-0.05*k;g.add(BAR);if(!barEnv)makeEnv();
- addLight(g,0xff1a1a,2.6,13*k,0,3*k,0);addLight(g,0xff2a20,1.6,9*k,-2*k,2.6*k,3*k);addLight(g,0xff3fa0,1.5,9*k,-2.5*k,3*k,-3*k);addLight(g,0xff3fa0,1.3,9*k,2.5*k,3*k,3*k);addLight(g,0x4f7bff,1.8,7*k,-2.2*k,2.6*k,-4.3*k);addLight(g,0xffc070,1.6,9*k,1.5*k,3*k,-1.5*k);
+ addLight(g,0xff1a1a,2.2,10*k,0,3*k,0.5*k);addLight(g,0xff2fa8,3.2,9*k,-2.5*k,2.8*k,-3*k);addLight(g,0xff2fa8,2.4,8*k,2.8*k,2.6*k,3.5*k);addLight(g,0x22e8ff,3.0,8*k,-2.6*k,2.4*k,2.6*k);addLight(g,0x22e8ff,2.6,8*k,2.4*k,2.8*k,-2.2*k);addLight(g,0x4f7bff,1.8,7*k,-2.2*k,2.6*k,-4.3*k);
  const dr=doorMarker(g,1.95*k,-5.84*k,'THE TUNNEL →');
  const C=(x,z,r)=>({x:x*k,z:z*k,r:r*k}),Bx=(x0,x1,z0,z1)=>({x0:x0*k,x1:x1*k,z0:z0*k,z1:z1*k}),N=(x,z,y,ry)=>[x*k,z*k,y*k,ry];
  return {g,glb:true,W:8*k,D:12*k,col:[C(-2.48,-4.92,2.02)],
   boxes:[Bx(2.01,2.95,-4.25,-0.96),Bx(1.81,2.29,-3.61,-1.42),Bx(-2.79,-1.32,-.55,2.05),Bx(2.81,4.02,-5.44,-3.38),Bx(3.44,3.85,-5.8,-5.37),Bx(3.18,3.92,.57,1.33),Bx(3.24,4.23,1.95,2.85),Bx(2.83,3.85,4.81,5.83),Bx(-3.93,-3.0,3.39,4.17),Bx(-4.04,-3.44,4.25,4.85),Bx(-.06,.54,-5.95,-5.35),Bx(1.34,1.93,5.12,5.71),Bx(.64,1.24,-5.92,-5.32)],
-  door:dr,bg:0x0c1030,fog:[0x0c1030,16*k,40*k],hemi:[0xffb0a8,0x2a0a10,.32],sun:[0xffc2b0,.95],start:[0.69*k,4.75*k],stage:{x:-2.48*k,z:-4.92*k},env:barEnv,camMaxY:3.0*k+.3,
+  door:dr,bg:0x0c1030,fog:[0x0c1030,16*k,40*k],hemi:[0x9a7cff,0x1a0614,.22],sun:[0xffd0e0,.6],start:[0.69*k,4.75*k],stage:{x:-2.48*k,z:-4.92*k},env:barEnv,camMaxY:3.0*k+.3,
   npcPos:{sheriff:N(0.2,-1.6,0,0),buck:N(-1.92,-3.74,.32,.45),gus:N(3.53,-3.08,0,-1.57),chet:N(-2.24,3.03,0,Math.PI),isaiah:N(2.44,-0.33,0,-1.57)}};}
 const SIL_LINES=['Door\'s open.','...','Lost?','Keep walking, cowboy.','Took a wrong turn?','Mm.','Boots off in here.'];
 
@@ -1015,6 +1017,7 @@ function cheat(code){if(String(code).trim().toUpperCase()!=='ROSEBUD'){$('#cheat
  S.cheat=true;S.maxRoom=3;S.owned=ITEMS.map(i=>i.id);if(R&&R.door){R.unlocked=true;setDoor();}save();SFX.jackpot();jack('ROSEBUD');toast('ROSEBUD','All rooms and clothes unlocked',true);renderOpt();}
 $('#bOpt').onclick=()=>{renderOpt();const iv=setInterval(()=>{if(!$('#mOpt').classList.contains('on'))return clearInterval(iv);$('#barStat').textContent='Blender bar: '+barStat+' · Cop model: '+copStat;$('#barRetry').hidden=!barStat.startsWith('failed');},500);$('#cheatIn').value='';openM('mOpt');SFX.click();};
 $('#barRetry').onclick=()=>{barP=null;preloadBar();renderOpt();const iv=setInterval(()=>{if(!$('#mOpt').classList.contains('on'))return clearInterval(iv);renderOpt();},500);};
+const updGlowBtn=()=>{$('#glowTog').textContent='Glow: '+(GLOW.on?'on':'off');$('#glowTog').classList.toggle('on',GLOW.on);};$('#glowTog').onclick=()=>{GLOW.on=!GLOW.on;updGlowBtn();SFX.click();};$('#bOpt').addEventListener('click',updGlowBtn);
 $('#cheatGo').onclick=()=>cheat($('#cheatIn').value);
 $('#cheatIn').addEventListener('keydown',e=>{if(e.key==='Enter')cheat(e.target.value);});
 $('#roomPick').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||busy)return;const i=+b.dataset.r;closeM($('#mOpt'));if(i!==S.room)goRoom(i);};
@@ -1081,19 +1084,32 @@ async function goRoom(i){dooring=true;SFX.door();clearBubs();if(tagEl){tagEl.rem
 
 
 /* ================= INK OUTLINES (post pass: black lines where depth or surface direction jumps) ================= */
+
+/* ===== GLOW: bright pixels bleed light (bloom) ===== */
+const GLOW={on:!IS_MOBILE,rt1:null,rt2:null,ex:null,bl:null,w:0,h:0,
+ init(){const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
+  this.ex=new THREE.ShaderMaterial({uniforms:{t:{value:null}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(max(c.r,c.g),c.b);gl_FragColor=vec4(c*smoothstep(0.78,1.0,l),1.0);}',depthTest:false,depthWrite:false});
+  this.bl=new THREE.ShaderMaterial({uniforms:{t:{value:null},dir:{value:new THREE.Vector2()}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform vec2 dir;void main(){vec3 s=texture2D(t,vUv).rgb*0.227;s+=texture2D(t,vUv+dir*1.38).rgb*0.316;s+=texture2D(t,vUv-dir*1.38).rgb*0.316;s+=texture2D(t,vUv+dir*3.23).rgb*0.07;s+=texture2D(t,vUv-dir*3.23).rgb*0.07;gl_FragColor=vec4(s,1.0);}',depthTest:false,depthWrite:false});},
+ size(W,H){const w=Math.max(1,W>>2),h=Math.max(1,H>>2);if(this.rt1&&this.w===w&&this.h===h)return;if(this.rt1){this.rt1.dispose();this.rt2.dispose();}
+  this.rt1=new THREE.WebGLRenderTarget(w,h);this.rt2=new THREE.WebGLRenderTarget(w,h);this.w=w;this.h=h;},
+ run(src,quad,qs,qc,W,H){if(!this.ex)this.init();this.size(W,H);const keep=quad.material;
+  quad.material=this.ex;this.ex.uniforms.t.value=src;renderer.setRenderTarget(this.rt1);renderer.render(qs,qc);
+  quad.material=this.bl;for(let i=0;i<2;i++){this.bl.uniforms.t.value=this.rt1.texture;this.bl.uniforms.dir.value.set(1/this.w,0);renderer.setRenderTarget(this.rt2);renderer.render(qs,qc);
+   this.bl.uniforms.t.value=this.rt2.texture;this.bl.uniforms.dir.value.set(0,1/this.h);renderer.setRenderTarget(this.rt1);renderer.render(qs,qc);}
+  quad.material=keep;return this.rt1.texture;}};
 const POST={on:true,rt:null,nt:null,mat:null,qs:null,qc:null,nm:null,
  init(){this.nm=new THREE.MeshNormalMaterial({skinning:true,side:THREE.DoubleSide});
-  this.mat=new THREE.ShaderMaterial({uniforms:{tColor:{value:null},tDepth:{value:null},tNormal:{value:null},tNDepth:{value:null},res:{value:new THREE.Vector2(1,1)},near:{value:.1},far:{value:200},thick:{value:1}},
+  this.mat=new THREE.ShaderMaterial({uniforms:{tColor:{value:null},tDepth:{value:null},tNormal:{value:null},tNDepth:{value:null},tGlow:{value:null},glow:{value:0},res:{value:new THREE.Vector2(1,1)},near:{value:.1},far:{value:200},thick:{value:1}},
    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
-   fragmentShader:`varying vec2 vUv;uniform sampler2D tColor,tDepth,tNormal,tNDepth;uniform vec2 res;uniform float near,far,thick;
+   fragmentShader:`varying vec2 vUv;uniform sampler2D tColor,tDepth,tNormal,tNDepth,tGlow;uniform float glow;uniform vec2 res;uniform float near,far,thick;
 float lin(float d){float z=d*2.0-1.0;return (2.0*near*far)/(far+near-z*(far-near));}
 float occ(vec2 uv,float d){float dn=lin(texture2D(tNDepth,uv).x);return step(0.04*d+0.02,dn-d);}
 float ed(vec2 o,float dc,vec3 nc,float oc){vec2 uv=vUv+o*thick/res;float d=lin(texture2D(tDepth,uv).x);vec3 n=texture2D(tNormal,uv).xyz*2.0-1.0;
  float e=step(0.06*dc+0.03,abs(d-dc));float on=1.0-max(oc,occ(uv,d));e=max(e,on*step(0.3,1.0-dot(normalize(n+1e-5),normalize(nc+1e-5))));return e;}
 void main(){vec4 col=texture2D(tColor,vUv);float dc=lin(texture2D(tDepth,vUv).x);vec3 nc=texture2D(tNormal,vUv).xyz*2.0-1.0;
  float oc=occ(vUv,dc);float e=max(max(ed(vec2(1.0,0.0),dc,nc,oc),ed(vec2(-1.0,0.0),dc,nc,oc)),max(ed(vec2(0.0,1.0),dc,nc,oc),ed(vec2(0.0,-1.0),dc,nc,oc)));
- gl_FragColor=vec4(mix(col.rgb,vec3(0.043,0.05,0.094),e),1.0);}`,depthTest:false,depthWrite:false});
-  this.qs=new THREE.Scene();const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.mat);q.frustumCulled=false;this.qs.add(q);this.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);},
+ vec3 o=mix(col.rgb,vec3(0.043,0.05,0.094),e);if(glow>0.0)o+=texture2D(tGlow,vUv).rgb*glow;gl_FragColor=vec4(o,1.0);}`,depthTest:false,depthWrite:false});
+  this.qs=new THREE.Scene();const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.mat);q.frustumCulled=false;this.qs.add(q);this.quad=q;this.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);},
  size(){const pr=renderer.getPixelRatio(),w=Math.max(1,Math.floor(innerWidth*pr)),h=Math.max(1,Math.floor(innerHeight*pr));
   if(this.rt&&this.rt.width===w&&this.rt.height===h)return;
   if(this.rt){this.rt.dispose();this.nt.dispose();}
@@ -1108,6 +1124,7 @@ void main(){vec4 col=texture2D(tColor,vUv);float dc=lin(texture2D(tDepth,vUv).x)
   renderer.setRenderTarget(this.nt);renderer.setClearColor(0x000000,1);renderer.clear();renderer.render(scene,camera);camera.layers.enable(1);for(const x of hid)x.visible=true;
   scene.overrideMaterial=null;scene.background=bg;renderer.shadowMap.autoUpdate=au;
   this.mat.uniforms.near.value=camera.near;this.mat.uniforms.far.value=camera.far;
+  if(GLOW.on){try{this.mat.uniforms.tGlow.value=GLOW.run(this.rt.texture,this.quad,this.qs,this.qc,this.rt.width,this.rt.height);this.mat.uniforms.glow.value=1.25;}catch(e){console.error(e);GLOW.on=false;this.mat.uniforms.glow.value=0;}}else this.mat.uniforms.glow.value=0;
   renderer.setRenderTarget(null);renderer.render(this.qs,this.qc);}catch(e){console.error(e);this.on=false;renderer.setRenderTarget(null);scene.overrideMaterial=null;renderer.render(scene,camera);}}
 };
 window.JDBG={POST,scene,camera,renderer,get npcs(){return npcs},get player(){return player},get COP(){return COP}};
