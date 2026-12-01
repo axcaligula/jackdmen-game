@@ -1000,7 +1000,7 @@ const BEER={has:false,drinkT:0,mug:null,tap:{x:2.15,z:-2.2},onBar:null,
   const glass=new THREE.Mesh(new THREE.CylinderGeometry(.07,.062,.19,14),gm),foam=new THREE.Mesh(new THREE.CylinderGeometry(.074,.074,.05,14),fm),hd=new THREE.Mesh(new THREE.TorusGeometry(.045,.013,6,12,Math.PI),gm);
   foam.position.y=.115;hd.position.x=.068;hd.rotation.z=-Math.PI/2;g.add(glass,foam,hd);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});return g;},
  attach(g){const hand=g.root.getObjectByName('mixamorigRightHand');const m=this.make();
-  if(hand){g.root.updateMatrixWorld(true);const v=new THREE.Vector3();hand.getWorldScale(v);const s=1/(v.x||1);m.scale.setScalar(s);m.position.set(-.02*s,.09*s,.06*s);m.rotation.set(0,0,Math.PI/2);hand.add(m);}
+  if(hand){g.root.updateMatrixWorld(true);const v=new THREE.Vector3();hand.getWorldScale(v);const s=1/(v.x||1);m.scale.setScalar(1.7*s);m.position.set(0,.1*s,.06*s);m.rotation.set(Math.PI,0,0);hand.add(m);}
   else{m.position.set(.35,1.1,.2);g.root.add(m);}return m;},
  grab(){if(this.has)return;this.has=true;this.mug=this.attach(player);SFX.coin();toast('BEER','Enter to drink · or take it to Buck');},
  drop(){if(this.mug&&this.mug.parent)this.mug.parent.remove(this.mug);this.mug=null;this.has=false;},
