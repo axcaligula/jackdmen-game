@@ -341,7 +341,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ================= DATA ================= */
 const STATS=[['brawn','Brawn'],['grit','Grit'],['swagger','Swagger'],['charm','Charm'],['smarts','Street Smarts'],['stamina','Stamina']];
 const SN=Object.fromEntries(STATS);
-const ITEMS=[
+const ITEMS_OLD=[
  {id:'jeans',name:'Blue Jeans',price:0,fx:{},slot:'pants',free:1,d:'Your trusty 501s.'},
  {id:'suspenders',name:'Suspenders',price:0,fx:{},slot:'top',free:1,d:'Holds it all up.'},
  {id:'tank',name:'White Tank',price:0,fx:{},slot:'top',free:1,d:'Classic.'},
@@ -356,6 +356,12 @@ const ITEMS=[
  {id:'cowboy',name:'Cowboy Hat',price:95,fx:{charm:2,grit:1},slot:'hat',d:'Playboy cowboy energy.'},
  {id:'jacket',name:'Leather Jacket',price:140,fx:{charm:2,swagger:2},slot:'jacket',d:'Smells like a motorcycle.'},
  {id:'dice',name:'Lucky Dice',price:160,fx:{luck:2},slot:'pocket',d:'Hidden rolls lean your way.'}
+];
+const ITEMS=[
+ {id:'tank',name:'White Tank',price:15,fx:{},slot:'top',d:'Classic. Ribbed, bright white.'},
+ {id:'cuffs',name:'Leather Cuffs',price:30,fx:{},slot:'hands',d:'Black leather wrist cuffs with steel studs.'},
+ {id:'boots',name:'Black Boots',price:45,fx:{},slot:'feet',d:'Tall, black, built to last all night.'},
+ {id:'jacket',name:'Leather Jacket',price:90,fx:{},slot:'jacket',d:'Smells like a motorcycle.'}
 ];
 const IT=id=>ITEMS.find(i=>i.id===id)||{fx:{},slot:'x'};
 const SLOTN={hat:'Hat',eyes:'Eyes',top:'Top',jacket:'Jacket',hands:'Hands',belt:'Belt',pants:'Bottom',feet:'Boots',pocket:'Pocket'};
@@ -489,7 +495,8 @@ const stat=k=>8+S.worn.reduce((a,id)=>a+(IT(id).fx[k]||0),0);
 const mod=k=>Math.floor((stat(k)-10)/2);
 const luck=()=>S.luckBase+S.worn.reduce((a,id)=>a+(IT(id).fx.luck||0),0);
 const wearing=id=>S.worn.includes(id);
-function migrate(s){if(!s.kissed)s.kissed={};for(const k_ of Object.keys(s.album||{}))if(k_.startsWith('shadow'))delete s.album[k_];for(const k_ of Object.keys(s.kissed))if(k_.startsWith('shadow'))delete s.kissed[k_];if(!s.worn){const own=s.owned||[];s.owned=[...new Set(['jeans','suspenders','tank',...own])];s.worn=['jeans'];if(s.body.outfit&&s.body.outfit!=='none')s.worn.push(s.body.outfit);
+function migrate(s){s=migrate0(s);const ok=id=>ITEMS.some(i=>i.id===id);s.owned=(s.owned||[]).filter(ok);s.worn=(s.worn||[]).filter(ok);return s;}
+function migrate0(s){if(!s.kissed)s.kissed={};for(const k_ of Object.keys(s.album||{}))if(k_.startsWith('shadow'))delete s.album[k_];for(const k_ of Object.keys(s.kissed))if(k_.startsWith('shadow'))delete s.kissed[k_];if(!s.worn){const own=s.owned||[];s.owned=[...new Set(['jeans','suspenders','tank',...own])];s.worn=['jeans'];if(s.body.outfit&&s.body.outfit!=='none')s.worn.push(s.body.outfit);
  own.forEach(id=>{const it=IT(id);if(it.slot==='x'||(it.slot==='hat'&&id!==s.hat))return;s.worn=s.worn.filter(x=>IT(x).slot!==it.slot);s.worn.push(id);});}return s;}
 const editable=i=>S.cheat||S.room>=2?true:S.room===1?i>=1:i===2;
 const rs=()=>S.rs[S.room]||(S.rs[S.room]={earned:0,talks:0,pols:0});
@@ -687,9 +694,39 @@ function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
   const lm=new THREE.MeshBasicMaterial({color:0x0b0d18,side:THREE.BackSide,skinning:true});
   lm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <beginnormal_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>').replace('#include <project_vertex>','#include <project_vertex>\n { vec4 vn = modelViewMatrix * vec4(normalize(objectNormal),0.0); gl_Position.xy += normalize(vn.xy) * 0.004 * gl_Position.w; }');};
   const ol=new THREE.SkinnedMesh(o.geometry,lm);ol.bind(o.skeleton,o.bindMatrix);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;ol.userData.outline=true;ol.layers.set(1);/* hull disabled: the ink pass outlines the cops */}
+ for(const o of meshes)try{clothMap(o);}catch(e){console.warn('cloth map',e);}
  return {scene:src,k,yOff:-(minY-.02)*k,clips};}
+/* which skin is under the tank / jacket / boots, from the bone weights + rest pose (+y up, +z front, +x his left) */
+function clothMap(o){const g=o.geometry,pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(!si||!sw)return;
+ const nm=o.skeleton.bones.map(b=>b.name.replace(/^mixamorig:?/,''));const bp=o.skeleton.boneInverses.map(m=>new THREE.Vector3().setFromMatrixPosition(m.clone().invert()));
+ const at=n=>{const i=nm.indexOf(n);return i<0?null:bp[i];};const hips=at('Hips'),spine=at('Spine'),neck=at('Neck'),knee=at('LeftLeg'),ank=at('LeftFoot');if(!hips||!spine||!neck||!knee||!ank)return;
+ const grp=nm.map(n=>/^(Hips|Spine\d?)$/.test(n)?1:/Shoulder$/.test(n)?2:/(Arm|ForeArm)$/.test(n)?3:0);
+ const beltY=(hips.y+spine.y)/2,bootY=knee.y+(ank.y-knee.y)*.2,neckY=neck.y,midZ=spine.z,H=neckY-ank.y;
+ const N=pos.count,a=new Float32Array(N*3);const w=[0,0,0,0];
+ for(let i=0;i<N;i++){w[0]=w[1]=w[2]=w[3]=0;
+  for(const [bi,bw] of [[si.getX(i),sw.getX(i)],[si.getY(i),sw.getY(i)],[si.getZ(i),sw.getZ(i)],[si.getW(i),sw.getW(i)]])w[grp[bi]]+=bw;
+  const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ax=Math.abs(x),front=z>midZ+.02*H;
+  const tank=(w[1]+(ax<.09*H?w[2]:0))>.5&&y>beltY&&y<neckY-.02*H&&!(front&&y>neckY-.12*H&&ax<.07*H);
+  const jacket=(w[1]+w[2]+w[3])>.5&&y>beltY-.05*H&&!(front&&ax<.055*H+Math.max(0,y-(neckY-.35*H))*.25);
+  a[i*3]=tank?1:0;a[i*3+1]=jacket?1:0;a[i*3+2]=y<bootY?1:0;}
+ g.setAttribute('cloth',new THREE.BufferAttribute(a,3));}
+/* shader: paint the clothing over the skin texture (flags baked in, one small program per outfit) */
+function clothMat(base,f){const m=base.clone();const key=(f.tank?'T':'')+(f.jacket?'J':'')+(f.boots?'B':'');
+ m.onBeforeCompile=sh=>{CEL_RIM(sh);
+  sh.vertexShader='attribute vec3 cloth;\nvarying vec3 vCloth;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth=cloth;');
+  sh.fragmentShader='varying vec3 vCloth;\nfloat leather=0.0;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ { float mJ=${f.jacket?'step(0.5,vCloth.y)':'0.0'}; float mB=${f.boots?'step(0.5,vCloth.z)':'0.0'}; float mT=${f.tank?'step(0.5,vCloth.x)':'0.0'}*(1.0-mJ);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.86,0.83),mT); leather=max(mJ,mB); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.028,0.026,0.03),leather); }`)
+   .replace('#include <tonemapping_fragment>','{ float sp=dot(normalize(normal),normalize(vec3(0.35,0.75,0.55))); gl_FragColor.rgb+=leather*step(0.82,sp)*vec3(0.22,0.22,0.26); }\n#include <tonemapping_fragment>');};
+ m.customProgramCacheKey=()=>'copcloth'+key;return m;}
+/* leather wrist cuffs with steel studs, riding the hand bones */
+function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({color:0x0b0a0c,gradientMap:GRAD,side:THREE.DoubleSide}),st=new THREE.MeshToonMaterial({color:0xe8ecf2,emissive:0x50545c,gradientMap:GRAD});
+ const band=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.075,22,1,true),lm);g.add(band);
+ for(let i=0;i<8;i++){const t=i/8*Math.PI*2;for(const y of [-.018,.018]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),st);s.position.set(Math.cos(t)*.064,y,Math.sin(t)*.064);g.add(s);}}
+ g.traverse(x=>{if(x.isMesh)x.frustumCulled=false;});return g;}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
  new THREE.GLTFLoader().load(window.COP_URL||'cop.glb',gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}res(COP);},undefined,e=>{console.error(e);copStat='failed to load cop.glb';res(null);});});return copP;}
+const COP_CUFF={s:1,y:-.02};
 const MODECLIP={walk:'walk',dance:'dance',kiss:'kiss',hold:'drink',pull:'idle',flex:'idle',cross:'idle',idle:'idle'};
 function makeCop(o){o=o||{};const root=new THREE.Group(),body=new THREE.Group();root.add(body);
  const hs=.97+(o.height!=null?o.height:.5)*.06;body.scale.setScalar(hs);
@@ -697,6 +734,8 @@ function makeCop(o){o=o||{};const root=new THREE.Group(),body=new THREE.Group();
  const mixer=new THREE.AnimationMixer(m),acts={};for(const [n,c] of Object.entries(COP.clips)){acts[n]=mixer.clipAction(c);}
  const dummy=new THREE.Object3D();dummy.userData.hand=new THREE.Object3D();
  const meshes=[];m.traverse(x=>{if(x.isMesh)meshes.push(x);});
+ const cf={tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots};if(cf.tank||cf.jacket||cf.boots)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
+ if(o.cuffs){m.updateMatrixWorld(true);for(const side of ['Left','Right']){const hb=m.getObjectByName('mixamorig'+side+'Hand');if(!hb)continue;const v=new THREE.Vector3();hb.getWorldScale(v);const s=(1/(v.x||1))*COP_CUFF.s;const c=makeCuff();c.scale.setScalar(s);c.position.set(0,COP_CUFF.y/(v.x||1),0);hb.add(c);}}
  return {cop:true,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
 function animCop(g,dt,instant){let want=MODECLIP[g.mode]||'idle';if(!g.acts[want])want='idle';
  if(want!==g.cur_){const nA=g.acts[want],oA=g.cur_?g.acts[g.cur_]:null;
@@ -877,7 +916,7 @@ const ringT=mesh(new THREE.RingGeometry(.5,.62,32),new THREE.MeshBasicMaterial({
 
 function playerLook(){const b=S.body,ow=wearing,cr=mode!=='game';const hat=S.worn.find(id=>IT(id).slot==='hat')||null;
  return {skin:b.skin,hair:b.hair,weight:b.weight,muscle:b.muscle,height:b.height,style:b.style,stache:b.face==='stache'||b.face==='both',beard:b.face==='beard'||b.face==='both',
-  top:cr?(b.outfit==='tank'?'tank':b.outfit==='suspenders'?'suspenders':'none'):(ow('tank')?'tank':ow('suspenders')?'suspenders':'none'),topColor:'#f0ede4',pants:'#3d5c8c',towel:!cr&&ow('towel'),hat:cr?null:hat,hatColor:'#f2c21a',glasses:ow('shades'),harness:ow('harness'),jacket:ow('jacket'),gloves:ow('gloves'),buckle:ow('buckle'),bigboots:ow('boots')};}
+  top:cr?(b.outfit==='tank'?'tank':b.outfit==='suspenders'?'suspenders':'none'):(ow('tank')?'tank':ow('suspenders')?'suspenders':'none'),topColor:'#f0ede4',pants:'#3d5c8c',towel:!cr&&ow('towel'),hat:cr?null:hat,hatColor:'#f2c21a',glasses:ow('shades'),harness:ow('harness'),jacket:ow('jacket'),gloves:ow('gloves'),buckle:ow('buckle'),bigboots:ow('boots'),cuffs:ow('cuffs')};}
 function buildPlayer(){const old=player;const g=makeGuy(playerLook());if(old){g.root.position.copy(old.root.position);g.root.rotation.y=old.root.rotation.y;scene.remove(old.root);}player=g;scene.add(g.root);g.root.add(ringP);}
 
 function loadRoom(i){
@@ -999,13 +1038,13 @@ const BEER={has:false,drinkT:0,mug:null,tap:{x:2.15,z:-2.2},onBar:null,
  make(){const g=new THREE.Group(),gm=new THREE.MeshToonMaterial({color:0xffb21a,emissive:0x7a3a00,emissiveIntensity:.5,gradientMap:GRAD}),fm=new THREE.MeshToonMaterial({color:0xfffaf0,gradientMap:GRAD});
   const glass=new THREE.Mesh(new THREE.CylinderGeometry(.07,.062,.19,14),gm),foam=new THREE.Mesh(new THREE.CylinderGeometry(.074,.074,.05,14),fm),hd=new THREE.Mesh(new THREE.TorusGeometry(.045,.013,6,12,Math.PI),gm);
   foam.position.y=.115;hd.position.x=.068;hd.rotation.z=-Math.PI/2;g.add(glass,foam,hd);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});return g;},
- attach(g){const hand=g.root.getObjectByName('mixamorigRightHand');const m=this.make();
+ attach(g){const hand=g.root.getObjectByName('mixamorigLeftHand');const m=this.make();
   if(hand){g.root.updateMatrixWorld(true);const v=new THREE.Vector3();hand.getWorldScale(v);const s=1/(v.x||1);m.scale.setScalar(1.7*s);m.position.set(0,.1*s,.06*s);m.rotation.set(Math.PI,0,0);hand.add(m);}
   else{m.position.set(.35,1.1,.2);g.root.add(m);}return m;},
  grab(){if(this.has)return;this.has=true;this.mug=this.attach(player);SFX.coin();toast('BEER','Enter to drink · or take it to Buck');},
  drop(){if(this.mug&&this.mug.parent)this.mug.parent.remove(this.mug);this.mug=null;this.has=false;},
  give(n){this.drop();this.attach(n.g);},
- drink(){if(!this.has||this.drinkT>0||busy)return;const c=player.acts&&player.acts.drink&&player.acts.drink.getClip();this.drinkT=Math.min(4,Math.max(1.6,c?c.duration:2.5));SFX.pop();},
+ drink(){if(!this.has||this.drinkT>0||busy)return;const c=player.acts&&player.acts.drink&&player.acts.drink.getClip();this.drinkT=Math.min(5.6,Math.max(1.6,c?c.duration:2.5));SFX.pop();},
  step(dt){if(this.drinkT>0){this.drinkT-=dt;if(this.drinkT<=0){this.drinkT=0;this.drop();}}}};
 function act(which){if(mode!=='game'||busy||kissing||DLG.on)return;const a=act.cur&&act.cur[which];if(!a)return;
  if(a==='beer')BEER.grab();else if(a==='drink')BEER.drink();else if(a==='talk'&&target)encounter(target);}
@@ -1259,7 +1298,7 @@ $('#yes').onclick=async()=>{ac();SFX.coin();preloadBar();loadCop();show('load');
  else{toLinesScreen();}};
 function toLinesScreen(){$('#start').onclick();}
 $('#toLines').onclick=()=>{S.name=($('#cName').value.trim()||'Butch').slice(0,16);S.lines[0]=S.lines[0].replace(/Butch/,S.name);['L1','L2','L3'].forEach((id,i)=>$('#'+id).value=S.lines[i]);show('lines');SFX.click();};
-$('#start').onclick=()=>{['L1','L2','L3'].forEach((id,i)=>S.lines[i]=$('#'+id).value.trim()||S.lines[i]);S.cash=40;S.room=2;S.maxRoom=2;S.owned=['jeans','suspenders','tank'];S.worn=['jeans','suspenders'];startGame();};
+$('#start').onclick=()=>{['L1','L2','L3'].forEach((id,i)=>S.lines[i]=$('#'+id).value.trim()||S.lines[i]);S.cash=40;S.room=2;S.maxRoom=2;S.owned=[];S.worn=[];startGame();};
 async function startGame(){S.room=2;loadCop();if(cg){scene.remove(cg.root);cg=null;}camera.clearViewOffset();resize();preloadBar();
  if(S.room===2&&!BAR&&barP){show(null);$('#fadeLv').textContent='Loading the Ruff Haus…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');await Promise.race([barP,sleep(90000)]);}
  if(!COP&&copP){show(null);$('#fadeLv').textContent='Loading the boys…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');await Promise.race([copP,sleep(60000)]);}mode='game';show(null);$('#hud').classList.add('on');setCash(S.cash);
