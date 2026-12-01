@@ -524,7 +524,7 @@ const sun=new THREE.DirectionalLight(0xffffff,.8); sun.castShadow=true; sun.shad
 Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40}); sun.shadow.bias=-.0008;
 scene.add(sun,sun.target);
 const snapR=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); snapR.setSize(320,320); snapR.outputEncoding=THREE.sRGBEncoding;
-const snapCam=new THREE.PerspectiveCamera(34,1,.05,60);
+const snapCam=new THREE.PerspectiveCamera(34,1,.05,60);camera.layers.enable(1);snapCam.layers.enable(1);
 function resize(){ renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1?64:50; camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();
 
@@ -656,7 +656,7 @@ function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
   o.material=new THREE.MeshToonMaterial({color:0xffffff,map,gradientMap:GRAD,skinning:true});o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
   const lm=new THREE.MeshBasicMaterial({color:0x0b0d18,side:THREE.BackSide,skinning:true});
   lm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed += normalize(objectNormal) * 0.0;').replace('#include <project_vertex>','#include <project_vertex>\n { vec4 vn = modelViewMatrix * vec4(normalize(objectNormal),0.0); gl_Position.xy += normalize(vn.xy) * 0.004 * gl_Position.w; }');};
-  const ol=new THREE.SkinnedMesh(o.geometry,lm);ol.bind(o.skeleton,o.bindMatrix);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;ol.userData.outline=true;o.parent.add(ol);}
+  const ol=new THREE.SkinnedMesh(o.geometry,lm);ol.bind(o.skeleton,o.bindMatrix);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;ol.userData.outline=true;ol.layers.set(1);o.parent.add(ol);}
  return {scene:src,k,yOff:-(minY-.02)*k,clips};}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
  new THREE.GLTFLoader().load(window.COP_URL||'cop.glb',gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}res(COP);},undefined,e=>{console.error(e);copStat='failed to load cop.glb';res(null);});});return copP;}
@@ -992,7 +992,7 @@ function renderStats(){$('#stName').textContent=S.name;
 $('#wItems').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;SFX.click();wear(b.dataset.w);});
 $('#wShop').onclick=()=>{closeM($('#mWard'));renderShop();openM('mShop');};
 let prevR=null,prevS=null,prevC=null,prevG=null;
-function prevBuild(){if(!prevR){prevR=new THREE.WebGLRenderer({canvas:$('#wCan'),antialias:true,alpha:true});prevR.outputEncoding=THREE.sRGBEncoding;prevR.setSize(520,680,false);prevS=new THREE.Scene();prevS.add(new THREE.HemisphereLight(0xdfe6ff,0x2a2a40,.85));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,4,5);prevS.add(dl);const rl=new THREE.DirectionalLight(0x7fa0ff,.5);rl.position.set(-3,2,-3);prevS.add(rl);prevC=new THREE.PerspectiveCamera(30,520/680,.1,30);prevC.position.set(0,1.15,5.4);prevC.lookAt(0,1.02,0);}
+function prevBuild(){if(!prevR){prevR=new THREE.WebGLRenderer({canvas:$('#wCan'),antialias:true,alpha:true});prevR.outputEncoding=THREE.sRGBEncoding;prevR.setSize(520,680,false);prevS=new THREE.Scene();prevS.add(new THREE.HemisphereLight(0xdfe6ff,0x2a2a40,.85));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,4,5);prevS.add(dl);const rl=new THREE.DirectionalLight(0x7fa0ff,.5);rl.position.set(-3,2,-3);prevS.add(rl);prevC=new THREE.PerspectiveCamera(30,520/680,.1,30);prevC.layers.enable(1);prevC.position.set(0,1.15,5.4);prevC.lookAt(0,1.02,0);}
  const ry=prevG?prevG.root.rotation.y:0;if(prevG)prevS.remove(prevG.root);prevG=makeGuy(playerLook());prevG.root.rotation.y=ry;prevS.add(prevG.root);}
 function renderQuests(){const q=ROOMS[S.room].quests,d=qd();$('#qList').innerHTML=q.map((x,i)=>`<li class="${d[i]?'done':''}">${d[i]?'✔':'☐'} ${esc(x.t)}</li>`).join('');$('#qNote').textContent=R&&R.door?(R.unlocked?'Door is open. Head to the back.':'Finish 2 of 3 to unlock the door to '+ROOMS[S.room].next+'.'):'Get The Sheriff to talk to finish the game.';}
 $('#bShop').onclick=()=>{renderShop();openM('mShop');SFX.click();};
@@ -1077,6 +1077,35 @@ async function goRoom(i){dooring=true;SFX.door();clearBubs();if(tagEl){tagEl.rem
  S.room=i;S.maxRoom=Math.max(S.maxRoom||0,i);loadRoom(i);save();updPortrait();await sleep(1500);$('#fade').classList.remove('on');dooring=false;
  setTimeout(()=>toast('NEW LINES UNLOCKED',i===1?'You can now rewrite line 2 (tap 3)':'All 3 lines are open now (tap 3)',true),3400);}
 
+
+/* ================= INK OUTLINES (post pass: black lines where depth or surface direction jumps) ================= */
+const POST={on:true,rt:null,nt:null,mat:null,qs:null,qc:null,nm:null,
+ init(){this.nm=new THREE.MeshNormalMaterial({skinning:true,side:THREE.DoubleSide});
+  this.mat=new THREE.ShaderMaterial({uniforms:{tColor:{value:null},tDepth:{value:null},tNormal:{value:null},res:{value:new THREE.Vector2(1,1)},near:{value:.1},far:{value:200},thick:{value:1}},
+   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
+   fragmentShader:`varying vec2 vUv;uniform sampler2D tColor,tDepth,tNormal;uniform vec2 res;uniform float near,far,thick;
+float lin(float d){float z=d*2.0-1.0;return (2.0*near*far)/(far+near-z*(far-near));}
+float ed(vec2 o,float dc,vec3 nc){vec2 uv=vUv+o*thick/res;float d=lin(texture2D(tDepth,uv).x);vec3 n=texture2D(tNormal,uv).xyz*2.0-1.0;
+ float e=step(0.06*dc+0.03,abs(d-dc));e=max(e,step(0.3,1.0-dot(normalize(n+1e-5),normalize(nc+1e-5))));return e;}
+void main(){vec4 col=texture2D(tColor,vUv);float dc=lin(texture2D(tDepth,vUv).x);vec3 nc=texture2D(tNormal,vUv).xyz*2.0-1.0;
+ float e=max(max(ed(vec2(1.0,0.0),dc,nc),ed(vec2(-1.0,0.0),dc,nc)),max(ed(vec2(0.0,1.0),dc,nc),ed(vec2(0.0,-1.0),dc,nc)));
+ gl_FragColor=vec4(mix(col.rgb,vec3(0.043,0.05,0.094),e),1.0);}`,depthTest:false,depthWrite:false});
+  this.qs=new THREE.Scene();const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.mat);q.frustumCulled=false;this.qs.add(q);this.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);},
+ size(){const pr=renderer.getPixelRatio(),w=Math.max(1,Math.floor(innerWidth*pr)),h=Math.max(1,Math.floor(innerHeight*pr));
+  if(this.rt&&this.rt.width===w&&this.rt.height===h)return;
+  if(this.rt){this.rt.dispose();this.nt.dispose();}
+  this.rt=new THREE.WebGLRenderTarget(w,h);this.rt.texture.encoding=THREE.sRGBEncoding;this.rt.depthTexture=new THREE.DepthTexture(w,h);
+  this.nt=new THREE.WebGLRenderTarget(w,h);
+  this.mat.uniforms.res.value.set(w,h);this.mat.uniforms.thick.value=Math.max(1,pr);
+  this.mat.uniforms.tColor.value=this.rt.texture;this.mat.uniforms.tDepth.value=this.rt.depthTexture;this.mat.uniforms.tNormal.value=this.nt.texture;},
+ render(){try{if(!this.mat)this.init();this.size();
+  renderer.setRenderTarget(this.rt);renderer.render(scene,camera);
+  const bg=scene.background,au=renderer.shadowMap.autoUpdate;scene.background=null;scene.overrideMaterial=this.nm;renderer.shadowMap.autoUpdate=false;camera.layers.disable(1);
+  camera.layers.disable(1);renderer.setRenderTarget(this.nt);renderer.setClearColor(0x000000,1);renderer.clear();renderer.render(scene,camera);camera.layers.enable(1);
+  scene.overrideMaterial=null;scene.background=bg;renderer.shadowMap.autoUpdate=au;
+  this.mat.uniforms.near.value=camera.near;this.mat.uniforms.far.value=camera.far;
+  renderer.setRenderTarget(null);renderer.render(this.qs,this.qc);}catch(e){console.error(e);this.on=false;renderer.setRenderTarget(null);scene.overrideMaterial=null;renderer.render(scene,camera);}}
+};
 /* creator scene */
 let cg=null;
 function buildCreatorScene(){world.remove(...world.children);const g=new THREE.Group();
@@ -1099,7 +1128,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/10
  if(mode==='game'&&R)step(dt);
  else if(mode==='creator'&&cg){animGuy(cg,dt,T);cg.root.rotation.y=Math.sin(T*.5)*.35;creatorCam();}
  if(prevG&&$('#mWard').classList.contains('on')){prevG.root.rotation.y+=dt*.7;animGuy(prevG,dt,T);prevR.render(prevS,prevC);}
- renderer.render(scene,camera);}
+ if(mode==='game'&&POST.on)POST.render();else renderer.render(scene,camera);}
 requestAnimationFrame(frame);
 
 /* ================= FLOW ================= */
