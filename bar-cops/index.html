@@ -667,7 +667,8 @@ function makeCop(o){o=o||{};const root=new THREE.Group(),body=new THREE.Group();
  const m=skClone(COP.scene);m.scale.multiplyScalar(COP.k);m.position.y+=COP.yOff;body.add(m);
  const mixer=new THREE.AnimationMixer(m),acts={};for(const [n,c] of Object.entries(COP.clips)){acts[n]=mixer.clipAction(c);}
  const dummy=new THREE.Object3D();dummy.userData.hand=new THREE.Object3D();
- return {cop:true,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
+ const meshes=[];m.traverse(x=>{if(x.isMesh)meshes.push(x);});
+ return {cop:true,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
 function animCop(g,dt,instant){let want=MODECLIP[g.mode]||'idle';if(!g.acts[want])want='idle';
  if(want!==g.cur_){const nA=g.acts[want],oA=g.cur_?g.acts[g.cur_]:null;
   if(nA){nA.reset();nA.enabled=true;nA.setEffectiveTimeScale(want==='walk'?1.6:1);nA.setEffectiveWeight(1);
@@ -1102,7 +1103,8 @@ void main(){vec4 col=texture2D(tColor,vUv);float dc=lin(texture2D(tDepth,vUv).x)
  render(){try{if(!this.mat)this.init();this.size();
   renderer.setRenderTarget(this.rt);renderer.render(scene,camera);
   const bg=scene.background,au=renderer.shadowMap.autoUpdate;scene.background=null;scene.overrideMaterial=this.nm;renderer.shadowMap.autoUpdate=false;camera.layers.disable(1);
-  camera.layers.disable(1);renderer.setRenderTarget(this.nt);renderer.setClearColor(0x000000,1);renderer.clear();renderer.render(scene,camera);camera.layers.enable(1);
+  camera.layers.disable(1);const hid=[];for(const g of [player,...npcs.map(n=>n.g)])if(g&&g.meshes)for(const x of g.meshes)if(x.visible){x.visible=false;hid.push(x);}
+  renderer.setRenderTarget(this.nt);renderer.setClearColor(0x000000,1);renderer.clear();renderer.render(scene,camera);camera.layers.enable(1);for(const x of hid)x.visible=true;
   scene.overrideMaterial=null;scene.background=bg;renderer.shadowMap.autoUpdate=au;
   this.mat.uniforms.near.value=camera.near;this.mat.uniforms.far.value=camera.far;
   renderer.setRenderTarget(null);renderer.render(this.qs,this.qc);}catch(e){console.error(e);this.on=false;renderer.setRenderTarget(null);scene.overrideMaterial=null;renderer.render(scene,camera);}}
