@@ -1083,23 +1083,24 @@ async function goRoom(i){dooring=true;SFX.door();clearBubs();if(tagEl){tagEl.rem
 /* ================= INK OUTLINES (post pass: black lines where depth or surface direction jumps) ================= */
 const POST={on:true,rt:null,nt:null,mat:null,qs:null,qc:null,nm:null,
  init(){this.nm=new THREE.MeshNormalMaterial({skinning:true,side:THREE.DoubleSide});
-  this.mat=new THREE.ShaderMaterial({uniforms:{tColor:{value:null},tDepth:{value:null},tNormal:{value:null},res:{value:new THREE.Vector2(1,1)},near:{value:.1},far:{value:200},thick:{value:1}},
+  this.mat=new THREE.ShaderMaterial({uniforms:{tColor:{value:null},tDepth:{value:null},tNormal:{value:null},tNDepth:{value:null},res:{value:new THREE.Vector2(1,1)},near:{value:.1},far:{value:200},thick:{value:1}},
    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}',
-   fragmentShader:`varying vec2 vUv;uniform sampler2D tColor,tDepth,tNormal;uniform vec2 res;uniform float near,far,thick;
+   fragmentShader:`varying vec2 vUv;uniform sampler2D tColor,tDepth,tNormal,tNDepth;uniform vec2 res;uniform float near,far,thick;
 float lin(float d){float z=d*2.0-1.0;return (2.0*near*far)/(far+near-z*(far-near));}
-float ed(vec2 o,float dc,vec3 nc){vec2 uv=vUv+o*thick/res;float d=lin(texture2D(tDepth,uv).x);vec3 n=texture2D(tNormal,uv).xyz*2.0-1.0;
- float e=step(0.06*dc+0.03,abs(d-dc));e=max(e,step(0.3,1.0-dot(normalize(n+1e-5),normalize(nc+1e-5))));return e;}
+float occ(vec2 uv,float d){float dn=lin(texture2D(tNDepth,uv).x);return step(0.04*d+0.02,dn-d);}
+float ed(vec2 o,float dc,vec3 nc,float oc){vec2 uv=vUv+o*thick/res;float d=lin(texture2D(tDepth,uv).x);vec3 n=texture2D(tNormal,uv).xyz*2.0-1.0;
+ float e=step(0.06*dc+0.03,abs(d-dc));float on=1.0-max(oc,occ(uv,d));e=max(e,on*step(0.3,1.0-dot(normalize(n+1e-5),normalize(nc+1e-5))));return e;}
 void main(){vec4 col=texture2D(tColor,vUv);float dc=lin(texture2D(tDepth,vUv).x);vec3 nc=texture2D(tNormal,vUv).xyz*2.0-1.0;
- float e=max(max(ed(vec2(1.0,0.0),dc,nc),ed(vec2(-1.0,0.0),dc,nc)),max(ed(vec2(0.0,1.0),dc,nc),ed(vec2(0.0,-1.0),dc,nc)));
+ float oc=occ(vUv,dc);float e=max(max(ed(vec2(1.0,0.0),dc,nc,oc),ed(vec2(-1.0,0.0),dc,nc,oc)),max(ed(vec2(0.0,1.0),dc,nc,oc),ed(vec2(0.0,-1.0),dc,nc,oc)));
  gl_FragColor=vec4(mix(col.rgb,vec3(0.043,0.05,0.094),e),1.0);}`,depthTest:false,depthWrite:false});
   this.qs=new THREE.Scene();const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.mat);q.frustumCulled=false;this.qs.add(q);this.qc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);},
  size(){const pr=renderer.getPixelRatio(),w=Math.max(1,Math.floor(innerWidth*pr)),h=Math.max(1,Math.floor(innerHeight*pr));
   if(this.rt&&this.rt.width===w&&this.rt.height===h)return;
   if(this.rt){this.rt.dispose();this.nt.dispose();}
   this.rt=new THREE.WebGLRenderTarget(w,h);this.rt.texture.encoding=THREE.sRGBEncoding;this.rt.depthTexture=new THREE.DepthTexture(w,h);
-  this.nt=new THREE.WebGLRenderTarget(w,h);
+  this.nt=new THREE.WebGLRenderTarget(w,h);this.nt.depthTexture=new THREE.DepthTexture(w,h);
   this.mat.uniforms.res.value.set(w,h);this.mat.uniforms.thick.value=Math.max(1,pr);
-  this.mat.uniforms.tColor.value=this.rt.texture;this.mat.uniforms.tDepth.value=this.rt.depthTexture;this.mat.uniforms.tNormal.value=this.nt.texture;},
+  this.mat.uniforms.tColor.value=this.rt.texture;this.mat.uniforms.tDepth.value=this.rt.depthTexture;this.mat.uniforms.tNormal.value=this.nt.texture;this.mat.uniforms.tNDepth.value=this.nt.depthTexture;},
  render(){try{if(!this.mat)this.init();this.size();
   renderer.setRenderTarget(this.rt);renderer.render(scene,camera);
   const bg=scene.background,au=renderer.shadowMap.autoUpdate;scene.background=null;scene.overrideMaterial=this.nm;renderer.shadowMap.autoUpdate=false;camera.layers.disable(1);
