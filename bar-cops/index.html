@@ -656,7 +656,7 @@ function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
  for(const o of meshes){const om=o.material;const map=om.map||null;if(map)map.encoding=THREE.sRGBEncoding;
   o.material=new THREE.MeshToonMaterial({color:0xffffff,map,gradientMap:GRAD,skinning:true});o.material.onBeforeCompile=CEL;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
   const lm=new THREE.MeshBasicMaterial({color:0x0b0d18,side:THREE.BackSide,skinning:true});
-  lm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed += normalize(objectNormal) * 0.0;').replace('#include <project_vertex>','#include <project_vertex>\n { vec4 vn = modelViewMatrix * vec4(normalize(objectNormal),0.0); gl_Position.xy += normalize(vn.xy) * 0.004 * gl_Position.w; }');};
+  lm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <beginnormal_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>').replace('#include <project_vertex>','#include <project_vertex>\n { vec4 vn = modelViewMatrix * vec4(normalize(objectNormal),0.0); gl_Position.xy += normalize(vn.xy) * 0.004 * gl_Position.w; }');};
   const ol=new THREE.SkinnedMesh(o.geometry,lm);ol.bind(o.skeleton,o.bindMatrix);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;ol.userData.outline=true;ol.layers.set(1);o.parent.add(ol);}
  return {scene:src,k,yOff:-(minY-.02)*k,clips};}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
