@@ -638,13 +638,14 @@ function animGuy(g,dt,t,instant){
 
 /* ================= THE COP (cop.glb, rigged in Mixamo) ================= */
 let COP=null,copP=null,copStat='not started';
+const CEL=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=gl_FragColor.rgb/cb; float lm=max(max(lt.r,lt.g),lt.b); float q=lm<0.32?0.26:(lm<0.78?0.6:1.0); if(lm>1.5)q=lm; gl_FragColor.rgb=cb*(lt/max(lm,1e-4))*q; }\n#include <tonemapping_fragment>');};
 const GRAD=(()=>{const d=new Uint8Array([95,95,110,255,175,172,180,255,255,255,255,255]);const t=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t;})();
 function parallelTraverse(a,b,cb){cb(a,b);for(let i=0;i<a.children.length;i++)parallelTraverse(a.children[i],b.children[i],cb);}
 function skClone(src){const clone=src.clone(),sm=new Map(),cm=new Map();parallelTraverse(src,clone,(a,b)=>{sm.set(b,a);cm.set(a,b);});
  clone.traverse(n=>{if(!n.isSkinnedMesh)return;const s=sm.get(n),sk=s.skeleton.clone();sk.bones=s.skeleton.bones.map(b=>cm.get(b));n.bind(sk,s.bindMatrix);});return clone;}
 function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
  const meshes=[];src.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o);});
- const clips={};for(const c0 of gl.animations){const c=c0.clone();for(const tr of c.tracks){if(/Hips\.position$/.test(tr.name)){const v=tr.values,x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0;}}}
+ const clips={};for(const c0 of gl.animations){const c=c0.clone();for(const tr of c.tracks){if(/Hips\.position$/.test(tr.name)){const v=tr.values,L=v.length;const f0=[v[0],v[1],v[2]],fl=[v[L-3],v[L-2],v[L-1]];const rng=[0,1,2].map(a=>{let lo=1e9,hi=-1e9;for(let i=a;i<L;i+=3){if(v[i]<lo)lo=v[i];if(v[i]>hi)hi=v[i];}return hi-lo;});const dr=[0,1,2].map(a=>Math.abs(fl[a]-f0[a])),md=Math.max(...dr),mr=Math.max(...rng);if(md>1e-4&&md>.2*mr)for(let a=0;a<3;a++)if(dr[a]>.25*md)for(let i=a;i<L;i+=3)v[i]=f0[a];}}
   const n=c.name.toLowerCase();const key=n.includes('idle')?'idle':n.includes('walk')?'walk':n.includes('danc')?'dance':n.includes('kiss')?'kiss':n.includes('drink')?'drink':n;clips[key]=c;}
  if(!clips.idle)clips.idle=Object.values(clips)[0];
  /* measure the real standing height from the skeleton in its Idle pose (the mesh's bind box can be in different units) */
@@ -653,7 +654,7 @@ function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
  if(!isFinite(minY)||maxY-minY<1e-4){const box=new THREE.Box3().setFromObject(src);minY=box.min.y;maxY=box.max.y;}
  const k=2.0/(maxY-minY);
  for(const o of meshes){const om=o.material;const map=om.map||null;if(map)map.encoding=THREE.sRGBEncoding;
-  o.material=new THREE.MeshToonMaterial({color:0xffffff,map,gradientMap:GRAD,skinning:true});o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+  o.material=new THREE.MeshToonMaterial({color:0xffffff,map,gradientMap:GRAD,skinning:true});o.material.onBeforeCompile=CEL;o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
   const lm=new THREE.MeshBasicMaterial({color:0x0b0d18,side:THREE.BackSide,skinning:true});
   lm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed += normalize(objectNormal) * 0.0;').replace('#include <project_vertex>','#include <project_vertex>\n { vec4 vn = modelViewMatrix * vec4(normalize(objectNormal),0.0); gl_Position.xy += normalize(vn.xy) * 0.004 * gl_Position.w; }');};
   const ol=new THREE.SkinnedMesh(o.geometry,lm);ol.bind(o.skeleton,o.bindMatrix);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;ol.userData.outline=true;ol.layers.set(1);o.parent.add(ol);}
@@ -790,7 +791,7 @@ function barStyle(root){const hide=['Historical Painting in Wooden Frame','Bfx.P
   const t=new THREE.MeshToonMaterial({name:m.name,color:isFelt?new THREE.Color(0x1f7a35):(m.color?m.color.clone():new THREE.Color(0xffffff)),map:isFelt?null:(m.map||null),
    emissive:m.emissive?m.emissive.clone():new THREE.Color(0),emissiveMap:m.emissiveMap||null,emissiveIntensity:m.emissiveIntensity!=null?m.emissiveIntensity:1,
    transparent:!!m.transparent,opacity:m.opacity!=null?m.opacity:1,alphaTest:m.alphaTest||0,side:m.side,depthWrite:m.depthWrite!==false,gradientMap:GRAD});
-  if(m.name==='neon')t.emissiveIntensity=3;cache.set(m,t);return t;};
+  if(m.name==='neon')t.emissiveIntensity=3;t.onBeforeCompile=CEL;cache.set(m,t);return t;};
  root.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material);});}
 function prepBar(){BAR.position.y=-0.05;const struct=['back wall','longwall','longwall 2','shortwall','ceiling','Cube'].map(san);
  BAR.traverse(o=>{if(!o.isMesh)return;const isS=struct.includes(o.name)||(o.parent&&struct.includes(o.parent.name));o.castShadow=!isS;o.receiveShadow=true;});
@@ -814,7 +815,7 @@ function buildGlbBar(){const k=BK,g=new THREE.Group();BAR.scale.setScalar(k);BAR
  const C=(x,z,r)=>({x:x*k,z:z*k,r:r*k}),Bx=(x0,x1,z0,z1)=>({x0:x0*k,x1:x1*k,z0:z0*k,z1:z1*k}),N=(x,z,y,ry)=>[x*k,z*k,y*k,ry];
  return {g,glb:true,W:8*k,D:12*k,col:[C(-2.48,-4.92,2.02)],
   boxes:[Bx(2.01,2.95,-4.25,-0.96),Bx(1.81,2.29,-3.61,-1.42),Bx(-2.79,-1.32,-.55,2.05),Bx(2.81,4.02,-5.44,-3.38),Bx(3.44,3.85,-5.8,-5.37),Bx(3.18,3.92,.57,1.33),Bx(3.24,4.23,1.95,2.85),Bx(2.83,3.85,4.81,5.83),Bx(-3.93,-3.0,3.39,4.17),Bx(-4.04,-3.44,4.25,4.85),Bx(-.06,.54,-5.95,-5.35),Bx(1.34,1.93,5.12,5.71),Bx(.64,1.24,-5.92,-5.32)],
-  door:dr,bg:0x0c1030,fog:[0x0c1030,16*k,40*k],hemi:[0xffb0a8,0x2a0a10,.5],sun:[0xff9a8a,.4],start:[0.69*k,4.75*k],stage:{x:-2.48*k,z:-4.92*k},env:barEnv,camMaxY:3.0*k+.3,
+  door:dr,bg:0x0c1030,fog:[0x0c1030,16*k,40*k],hemi:[0xffb0a8,0x2a0a10,.32],sun:[0xffc2b0,.95],start:[0.69*k,4.75*k],stage:{x:-2.48*k,z:-4.92*k},env:barEnv,camMaxY:3.0*k+.3,
   npcPos:{sheriff:N(0.2,-1.6,0,0),buck:N(-1.92,-3.74,.32,.45),gus:N(3.53,-3.08,0,-1.57),chet:N(-2.24,3.03,0,Math.PI),isaiah:N(2.44,-0.33,0,-1.57)}};}
 const SIL_LINES=['Door\'s open.','...','Lost?','Keep walking, cowboy.','Took a wrong turn?','Mm.','Boots off in here.'];
 
