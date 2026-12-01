@@ -1109,6 +1109,7 @@ void main(){vec4 col=texture2D(tColor,vUv);float dc=lin(texture2D(tDepth,vUv).x)
   this.mat.uniforms.near.value=camera.near;this.mat.uniforms.far.value=camera.far;
   renderer.setRenderTarget(null);renderer.render(this.qs,this.qc);}catch(e){console.error(e);this.on=false;renderer.setRenderTarget(null);scene.overrideMaterial=null;renderer.render(scene,camera);}}
 };
+window.JDBG={POST,scene,camera,renderer,get npcs(){return npcs},get player(){return player},get COP(){return COP}};
 /* creator scene */
 let cg=null;
 function buildCreatorScene(){world.remove(...world.children);const g=new THREE.Group();
