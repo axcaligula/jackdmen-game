@@ -717,7 +717,7 @@ function clothMat(base,f){const m=base.clone();const key=(f.tank?'T':'')+(f.jack
   sh.fragmentShader='varying vec3 vCloth;\nfloat leather=0.0;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  { float mJ=${f.jacket?'step(0.5,vCloth.y)':'0.0'}; float mB=${f.boots?'step(0.5,vCloth.z)':'0.0'}; float mT=${f.tank?'step(0.5,vCloth.x)':'0.0'}*(1.0-mJ);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.86,0.83),mT); leather=max(mJ,mB); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.028,0.026,0.03),leather); }`)
-   .replace('#include <tonemapping_fragment>','{ float sp=dot(normalize(normal),normalize(vec3(0.35,0.75,0.55))); gl_FragColor.rgb+=leather*step(0.82,sp)*vec3(0.22,0.22,0.26); }\n#include <tonemapping_fragment>');};
+   .replace('#include <tonemapping_fragment>','{ float sp=dot(normalize(normal),normalize(vec3(0.35,0.75,0.55))); gl_FragColor.rgb+=leather*step(0.9,sp)*vec3(0.14,0.14,0.17); }\n#include <tonemapping_fragment>');};
  m.customProgramCacheKey=()=>'copcloth'+key;return m;}
 /* leather wrist cuffs with steel studs, riding the hand bones */
 function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({color:0x0b0a0c,gradientMap:GRAD,side:THREE.DoubleSide}),st=new THREE.MeshToonMaterial({color:0xe8ecf2,emissive:0x50545c,gradientMap:GRAD});
@@ -1039,7 +1039,7 @@ const BEER={has:false,drinkT:0,mug:null,tap:{x:2.15,z:-2.2},onBar:null,
   const glass=new THREE.Mesh(new THREE.CylinderGeometry(.07,.062,.19,14),gm),foam=new THREE.Mesh(new THREE.CylinderGeometry(.074,.074,.05,14),fm),hd=new THREE.Mesh(new THREE.TorusGeometry(.045,.013,6,12,Math.PI),gm);
   foam.position.y=.115;hd.position.x=.068;hd.rotation.z=-Math.PI/2;g.add(glass,foam,hd);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});return g;},
  attach(g){const hand=g.root.getObjectByName('mixamorigLeftHand');const m=this.make();
-  if(hand){g.root.updateMatrixWorld(true);const v=new THREE.Vector3();hand.getWorldScale(v);const s=1/(v.x||1);m.scale.setScalar(1.7*s);m.position.set(0,.1*s,.06*s);m.rotation.set(Math.PI,0,0);hand.add(m);}
+  if(hand){g.root.updateMatrixWorld(true);const v=new THREE.Vector3();hand.getWorldScale(v);const s=1/(v.x||1);m.scale.setScalar(1.7*s);m.position.set(0,.1*s,.06*s);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-.546,-.606,-.578).normalize());hand.add(m);}
   else{m.position.set(.35,1.1,.2);g.root.add(m);}return m;},
  grab(){if(this.has)return;this.has=true;this.mug=this.attach(player);SFX.coin();toast('BEER','Enter to drink · or take it to Buck');},
  drop(){if(this.mug&&this.mug.parent)this.mug.parent.remove(this.mug);this.mug=null;this.has=false;},
