@@ -644,21 +644,20 @@ function skClone(src){const clone=src.clone(),sm=new Map(),cm=new Map();parallel
  clone.traverse(n=>{if(!n.isSkinnedMesh)return;const s=sm.get(n),sk=s.skeleton.clone();sk.bones=s.skeleton.bones.map(b=>cm.get(b));n.bind(sk,s.bindMatrix);});return clone;}
 function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
  const meshes=[];src.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o);});
- const box=new THREE.Box3();for(const m of meshes){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);box.union(bb);}
- const k=2.1/Math.max(.1,box.max.y-box.min.y);
- for(const o of meshes){const om=o.material;const map=om.map||null;if(map)map.encoding=THREE.sRGBEncoding;
-  o.material=new THREE.MeshToonMaterial({color:0xffffff,map,gradientMap:GRAD,skinning:true});o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
-  const s=new THREE.Vector3().setFromMatrixScale(o.matrixWorld).x||1,w=(.016/(s*k)).toFixed(5);
-  const lm=new THREE.MeshBasicMaterial({color:0x0b0d18,side:THREE.BackSide,skinning:true});
-  lm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed += normalize(objectNormal) * '+w+';');};
-  const ol=new THREE.SkinnedMesh(o.geometry,lm);ol.bind(o.skeleton,o.bindMatrix);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;ol.userData.outline=true;o.parent.add(ol);}
  const clips={};for(const c0 of gl.animations){const c=c0.clone();for(const tr of c.tracks){if(/Hips\.position$/.test(tr.name)){const v=tr.values,x0=v[0],z0=v[2];for(let i=0;i<v.length;i+=3){v[i]=x0;v[i+2]=z0;}}}
   const n=c.name.toLowerCase();const key=n.includes('idle')?'idle':n.includes('walk')?'walk':n.includes('danc')?'dance':n.includes('kiss')?'kiss':n.includes('drink')?'drink':n;clips[key]=c;}
  if(!clips.idle)clips.idle=Object.values(clips)[0];
- let minY=Infinity;try{const mx=new THREE.AnimationMixer(src),a=mx.clipAction(clips.idle);a.play();mx.update(0);src.updateMatrixWorld(true);const v=new THREE.Vector3();
-  src.traverse(o=>{if(o.isBone){v.setFromMatrixPosition(o.matrixWorld);if(v.y<minY)minY=v.y;}});a.stop();mx.uncacheRoot(src);}catch(e){console.warn(e);}
- const base=isFinite(minY)?minY-.02:box.min.y;
- return {scene:src,k,yOff:-base*k,clips};}
+ /* measure the real standing height from the skeleton in its Idle pose (the mesh's bind box can be in different units) */
+ let minY=Infinity,maxY=-Infinity;try{const mx=new THREE.AnimationMixer(src),a=mx.clipAction(clips.idle);a.play();mx.update(0);src.updateMatrixWorld(true);const v=new THREE.Vector3();
+  src.traverse(o=>{if(o.isBone){v.setFromMatrixPosition(o.matrixWorld);if(v.y<minY)minY=v.y;if(v.y>maxY)maxY=v.y;}});a.stop();mx.uncacheRoot(src);}catch(e){console.warn(e);}
+ if(!isFinite(minY)||maxY-minY<1e-4){const box=new THREE.Box3().setFromObject(src);minY=box.min.y;maxY=box.max.y;}
+ const k=2.0/(maxY-minY);
+ for(const o of meshes){const om=o.material;const map=om.map||null;if(map)map.encoding=THREE.sRGBEncoding;
+  o.material=new THREE.MeshToonMaterial({color:0xffffff,map,gradientMap:GRAD,skinning:true});o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
+  const lm=new THREE.MeshBasicMaterial({color:0x0b0d18,side:THREE.BackSide,skinning:true});
+  lm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n transformed += normalize(objectNormal) * 0.0;').replace('#include <project_vertex>','#include <project_vertex>\n { vec4 vn = modelViewMatrix * vec4(normalize(objectNormal),0.0); gl_Position.xy += normalize(vn.xy) * 0.004 * gl_Position.w; }');};
+  const ol=new THREE.SkinnedMesh(o.geometry,lm);ol.bind(o.skeleton,o.bindMatrix);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;ol.castShadow=false;ol.receiveShadow=false;ol.userData.outline=true;o.parent.add(ol);}
+ return {scene:src,k,yOff:-(minY-.02)*k,clips};}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
  new THREE.GLTFLoader().load(window.COP_URL||'cop.glb',gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}res(COP);},undefined,e=>{console.error(e);copStat='failed to load cop.glb';res(null);});});return copP;}
 const MODECLIP={walk:'walk',dance:'dance',kiss:'kiss',hold:'drink',pull:'idle',flex:'idle',cross:'idle',idle:'idle'};
