@@ -1421,14 +1421,14 @@ async function coin3D(){if(coin3D.on)return;coin3D.on=1;let r=null,fin;coinDone=
   /* environment: the blue loading background with the repeating logo, plus a few bright studio strips for chrome highlights */
   const logo=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=window.LOGO;});
   const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const x=cv.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#ffffff');g.addColorStop(.22,'#dfe6ff');g.addColorStop(.4,'#5d78ee');g.addColorStop(.5,'#3a56d4');g.addColorStop(.6,'#2a3fa8');g.addColorStop(.72,'#0b0f2c');g.addColorStop(1,'#020308');x.fillStyle=g;x.fillRect(0,0,1024,512);
+  const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#fff8ee');g.addColorStop(.22,'#e9e4dc');g.addColorStop(.4,'#9a9cad');g.addColorStop(.5,'#7c809a');g.addColorStop(.6,'#55596e');g.addColorStop(.72,'#17181f');g.addColorStop(1,'#030304');x.fillStyle=g;x.fillRect(0,0,1024,512);
   if(logo){x.save();x.globalAlpha=.22;x.translate(512,256);x.rotate(-.24);for(let yy=-420;yy<420;yy+=64)for(let xx=-760;xx<760;xx+=78)x.drawImage(logo,xx+(yy/64%2)*39,yy,58,58*logo.height/logo.width);x.restore();}
   const strip=(cx,cy,w,h,a)=>{const gg=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h));gg.addColorStop(0,`rgba(255,255,255,${a})`);gg.addColorStop(1,'rgba(255,255,255,0)');x.save();x.translate(cx,cy);x.scale(w/Math.max(w,h),h/Math.max(w,h));x.translate(-cx,-cy);x.fillStyle=gg;x.fillRect(cx-Math.max(w,h),cy-Math.max(w,h),Math.max(w,h)*2,Math.max(w,h)*2);x.restore();};
   strip(180,170,150,22,1);strip(620,150,220,26,1);strip(880,230,90,50,.9);strip(420,70,320,40,.8);strip(512,300,520,10,.5);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,330,1024,182);
   const tex=new THREE.CanvasTexture(cv);tex.mapping=THREE.EquirectangularReflectionMapping;tex.encoding=THREE.sRGBEncoding;
   const pm=new THREE.PMREMGenerator(r),env=pm.fromEquirectangular(tex).texture;pm.dispose();tex.dispose();
   const scn=new THREE.Scene();scn.environment=env;const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,0,5.1);
-  const mat=new THREE.MeshStandardMaterial({color:'#d4935a',metalness:1,roughness:.16,envMap:env,envMapIntensity:1.6});
+  const mat=new THREE.MeshStandardMaterial({color:'#cd8549',metalness:1,roughness:.2,envMap:env,envMapIntensity:1.5});
   const m=new THREE.Mesh(geo,mat);scn.add(m);const kl=new THREE.DirectionalLight(0xffffff,.6);kl.position.set(2,3,4);scn.add(kl);
   wrap.appendChild(r.domElement);wrap.classList.add('c3d');const t0=performance.now();
   const loop=()=>{if(!$('#load').classList.contains('on')){geo.dispose();mat.dispose();env.dispose();r.dispose();r.forceContextLoss&&r.forceContextLoss();r.domElement.remove();wrap.classList.remove('c3d');coin3D.on=0;return;}
