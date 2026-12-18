@@ -1431,7 +1431,7 @@ async function coin3D(){if(coin3D.on)return;coin3D.on=1;let r=null;
   const m=new THREE.Mesh(geo,mat);scn.add(m);const kl=new THREE.DirectionalLight(0xffffff,.6);kl.position.set(2,3,4);scn.add(kl);
   wrap.appendChild(r.domElement);wrap.classList.add('c3d');const t0=performance.now();
   const loop=()=>{if(!$('#load').classList.contains('on')){geo.dispose();mat.dispose();env.dispose();r.dispose();r.forceContextLoss&&r.forceContextLoss();r.domElement.remove();wrap.classList.remove('c3d');coin3D.on=0;return;}
-   const t=(performance.now()-t0)/1000,ry=Math.PI+t*2.3;m.rotation.y=ry;m.scale.x=Math.cos(ry)<0?1:-1;m.rotation.x=Math.sin(t*1.3)*.08;m.position.y=Math.sin(t*2)*.05;r.render(scn,cam);requestAnimationFrame(loop);};loop();
+   const t=(performance.now()-t0)/1000,ry=Math.PI+t*2.3;m.rotation.y=ry;m.scale.x=Math.cos(ry)<0?-1:1;m.rotation.x=Math.sin(t*1.3)*.08;m.position.y=Math.sin(t*2)*.05;r.render(scn,cam);requestAnimationFrame(loop);};loop();
  }catch(e){console.warn('3D coin',e);if(r){try{r.domElement.remove();}catch(_){}}$('#load .coinwrap').classList.remove('c3d');coin3D.on=0;}}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));if(id)$('#'+id).classList.add('on');}
 function chips(el,opts,get,set){el.innerHTML=opts.map(([v,l,c])=>c?`<button class="sw ${get()===v?'on':''}" data-v="${v}" style="background:${c}" aria-label="${l}"></button>`:`<button class="chip ${get()===v?'on':''}" data-v="${v}">${l}</button>`).join('');
