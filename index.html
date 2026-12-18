@@ -1415,23 +1415,23 @@ async function coin3D(){if(coin3D.on)return;coin3D.on=1;let r=null;
   const q=new Int16Array(buf,40,nv*3),ix=new Uint16Array(buf,40+nv*6,nt*3),pos=new Float32Array(nv*3);
   for(let i=0;i<nv*3;i++){const a=i%3;pos[i]=mn[a]+(q[i]+32767)/65534*sc[a];}
   let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setIndex(new THREE.BufferAttribute(ix,1));
-  geo=geo.toNonIndexed();geo.rotateX(Math.PI/2);geo.center();geo.computeBoundingBox();const bs=geo.boundingBox.getSize(new THREE.Vector3());geo.scale(2.1/Math.max(bs.x,bs.y),2.1/Math.max(bs.x,bs.y),2.1/Math.max(bs.x,bs.y));geo.computeVertexNormals();
+  geo=geo.toNonIndexed();geo.rotateX(Math.PI/2);geo.center();geo.computeBoundingBox();const bs=geo.boundingBox.getSize(new THREE.Vector3());{const k_=2.1/Math.max(bs.x,bs.y);geo.scale(k_,k_,k_*2.2);}geo.computeVertexNormals();
   const wrap=$('#load .coinwrap');r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(260,260,false);r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
   /* environment: the blue loading background with the repeating logo, plus a few bright studio strips for chrome highlights */
   const logo=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=window.LOGO;});
   const cv=document.createElement('canvas');cv.width=1024;cv.height=512;const x=cv.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#a9bcff');g.addColorStop(.38,'#3a56d4');g.addColorStop(.62,'#2a3fa8');g.addColorStop(1,'#0d1236');x.fillStyle=g;x.fillRect(0,0,1024,512);
+  const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#ffffff');g.addColorStop(.22,'#dfe6ff');g.addColorStop(.4,'#5d78ee');g.addColorStop(.5,'#3a56d4');g.addColorStop(.6,'#2a3fa8');g.addColorStop(.72,'#0b0f2c');g.addColorStop(1,'#020308');x.fillStyle=g;x.fillRect(0,0,1024,512);
   if(logo){x.save();x.globalAlpha=.22;x.translate(512,256);x.rotate(-.24);for(let yy=-420;yy<420;yy+=64)for(let xx=-760;xx<760;xx+=78)x.drawImage(logo,xx+(yy/64%2)*39,yy,58,58*logo.height/logo.width);x.restore();}
   const strip=(cx,cy,w,h,a)=>{const gg=x.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h));gg.addColorStop(0,`rgba(255,255,255,${a})`);gg.addColorStop(1,'rgba(255,255,255,0)');x.save();x.translate(cx,cy);x.scale(w/Math.max(w,h),h/Math.max(w,h));x.translate(-cx,-cy);x.fillStyle=gg;x.fillRect(cx-Math.max(w,h),cy-Math.max(w,h),Math.max(w,h)*2,Math.max(w,h)*2);x.restore();};
-  strip(180,150,140,26,1);strip(600,120,200,30,.95);strip(860,210,90,60,.8);strip(400,60,300,40,.7);strip(512,330,500,14,.35);
+  strip(180,170,150,22,1);strip(620,150,220,26,1);strip(880,230,90,50,.9);strip(420,70,320,40,.8);strip(512,300,520,10,.5);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,330,1024,182);
   const tex=new THREE.CanvasTexture(cv);tex.mapping=THREE.EquirectangularReflectionMapping;tex.encoding=THREE.sRGBEncoding;
   const pm=new THREE.PMREMGenerator(r),env=pm.fromEquirectangular(tex).texture;pm.dispose();tex.dispose();
   const scn=new THREE.Scene();scn.environment=env;const cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,0,5.1);
-  const mat=new THREE.MeshStandardMaterial({color:'#f2f5ff',metalness:1,roughness:.1,envMap:env,envMapIntensity:1.35});
+  const mat=new THREE.MeshStandardMaterial({color:'#ffffff',metalness:1,roughness:.07,envMap:env,envMapIntensity:1.5});
   const m=new THREE.Mesh(geo,mat);scn.add(m);const kl=new THREE.DirectionalLight(0xffffff,.6);kl.position.set(2,3,4);scn.add(kl);
   wrap.appendChild(r.domElement);wrap.classList.add('c3d');const t0=performance.now();
   const loop=()=>{if(!$('#load').classList.contains('on')){geo.dispose();mat.dispose();env.dispose();r.dispose();r.forceContextLoss&&r.forceContextLoss();r.domElement.remove();wrap.classList.remove('c3d');coin3D.on=0;return;}
-   const t=(performance.now()-t0)/1000;m.rotation.y=t*2.3;m.rotation.x=Math.sin(t*1.3)*.08;m.position.y=Math.sin(t*2)*.05;r.render(scn,cam);requestAnimationFrame(loop);};loop();
+   const t=(performance.now()-t0)/1000,ry=Math.PI+t*2.3;m.rotation.y=ry;m.scale.x=Math.cos(ry)<0?1:-1;m.rotation.x=Math.sin(t*1.3)*.08;m.position.y=Math.sin(t*2)*.05;r.render(scn,cam);requestAnimationFrame(loop);};loop();
  }catch(e){console.warn('3D coin',e);if(r){try{r.domElement.remove();}catch(_){}}$('#load .coinwrap').classList.remove('c3d');coin3D.on=0;}}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));if(id)$('#'+id).classList.add('on');}
 function chips(el,opts,get,set){el.innerHTML=opts.map(([v,l,c])=>c?`<button class="sw ${get()===v?'on':''}" data-v="${v}" style="background:${c}" aria-label="${l}"></button>`:`<button class="chip ${get()===v?'on':''}" data-v="${v}">${l}</button>`).join('');
