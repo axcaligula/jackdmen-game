@@ -392,14 +392,14 @@ const ROOMS=[
    {t:'Say your 3 lines to anyone',f:e=>e.type==='enc'},
    {t:'Collect a Polaroid',f:e=>e.type==='enc'&&e.res==='pol'},
    {t:'Get Hank to talk',f:e=>e.type==='enc'&&e.res==='talk'&&e.npc==='hank'}]},
- {name:'The Street',dc:11,next:'Ruff Haus',quests:[
+ {name:'The Street',dc:11,next:'The Billy Club',quests:[
    {t:'Buy something at the shop (+)',f:e=>e.type==='buy'},
    {t:'Get Officer Vinnie to talk',f:e=>e.type==='enc'&&e.res==='talk'&&e.npc==='vinnie'},
    {t:'Earn $100 on the street',f:(e,rs)=>rs.earned>=100}]},
- {name:'Ruff Haus',dc:11,next:null,quests:[
+ {name:'The Billy Club',dc:11,next:null,quests:[
    {t:'Watch the dancer',f:e=>e.type==='watch'},
    {t:'Get 2 guys to talk',f:(e,rs)=>rs.talks>=2},
-   {t:'Get The Sheriff to talk',f:e=>e.type==='enc'&&e.res==='talk'&&e.npc==='sheriff'}]},
+   {t:'Get all 4 guys to talk',f:e=>e.type==='enc'&&e.res==='talk'&&allTalked()}]},
  {name:'The Tunnel',dc:15,next:null,quests:[
    {t:'Put on your towel (tap your guy)',f:e=>e.type==='wear'&&e.id==='towel'&&wearing('towel')},
    {t:'Collect 2 Polaroids in the Tunnel',f:(e,rs)=>rs.pols>=2},
@@ -497,10 +497,13 @@ const SCRIPT={
  chet:{open:'Bro. You lift?',right:'Only after my protein shake, bro.',wrong:['I hate the gym.','Cardio\'s all I need.'],item:'gloves'},
  isaiah:{open:'...',right:'I\'ll be honest with you. I\'m nervous.',wrong:['Smile! You look bored.','I\'m the most interesting guy in here.'],item:'cowboy'},
  sheriff:{open:'Say your piece.',right:'I\'m working class. Boots and brass.',wrong:['Nice hat. Is it real?','I\'m just a tourist.'],item:'muir'}};
-/* clues, said by another guy (the Sheriff's clue is Towel Tony's in the script; Tony isn't in the bar, so Gus says it) */
+/* clues, said by another guy */
 const CLUES={buck:['Chet? Wear gloves like you lift. Or say protein, he can\'t resist.'],chet:['Isaiah melts for a cowboy hat. Or tell him you\'re honest.'],isaiah:['Gus likes a man in aviator shades. Or order a whiskey.'],
- gus:['Buck\'s always thirsty. Grab a beer from me and take it to him. Or wear a harness, or ask him to dance.','The Sheriff? Wear a Muir cap. Or tell him you\'re working class.']};
+ gus:['Buck\'s always thirsty. Grab a beer from me and take it to him. Or wear a harness, or ask him to dance.']};
 for(const n of NPCS){if(SCRIPT[n.id])Object.assign(n,SCRIPT[n.id]);if(CLUES[n.id])n.amb=n.amb.concat(CLUES[n.id],CLUES[n.id]);}
+/* the Billy Club: just Buck, Gus, Chet and Isaiah (no Sheriff, nobody from the other rooms) */
+for(let i=NPCS.length-1;i>=0;i--)if(NPCS[i].room!==2||NPCS[i].id==='sheriff')NPCS.splice(i,1);
+const allTalked=()=>NPCS.every(n=>S.talks&&S.talks[n.id]);
 const TOTAL_POLS=NPCS.reduce((a,n)=>a+n.pol.length,0);
 
 /* ================= STATE ================= */
@@ -815,7 +818,7 @@ const BUILD=[
   for(let z=D/2-1;z>-D/2;z-=3)g.add(box(.18,.01,1.4,M('#e8c23a',{emissive:'#3a2c00'}),0,.012,z));
   for(const s of [-1,1])for(let z=D/2;z>-D/2-2;z-=7){const h=rnd(14,26),w=rnd(5,7);const b=box(w,h,6.6,M('#fff',{map:TX.face(1,h/8),emissive:'#ffffff',emissiveMap:TX.face(1,h/8),emissiveIntensity:.35,roughness:.9}),s*(W/2+w/2),h/2,z-3.3);g.add(b);}
   const back=box(W+14,22,1,M('#fff',{map:TX.face(4,3),roughness:.9}),0,11,-D/2-.5);g.add(back);
-  const neon=mesh(new THREE.PlaneGeometry(4.5,1.1),new THREE.MeshBasicMaterial({map:signTex('RUFF HAUS','#ff3b8d','rgba(0,0,0,0)',96),transparent:true}),0,3.9,-D/2+.02,false);g.add(neon);
+  const neon=mesh(new THREE.PlaneGeometry(4.5,1.1),new THREE.MeshBasicMaterial({map:signTex('BILLY CLUB','#ff3b8d','rgba(0,0,0,0)',96),transparent:true}),0,3.9,-D/2+.02,false);g.add(neon);
   const poster=mesh(new THREE.PlaneGeometry(2.6,3.4),new THREE.MeshBasicMaterial({map:ctex(256,336,(x,w,h)=>{x.fillStyle='#ffd23a';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='italic 52px Impact, Anton';x.textAlign='center';x.fillText('CLUB',w/2,70);x.fillText('MOTOR',w/2,130);x.fillText('CYXLE',w/2,190);x.font='bold 24px Archivo, sans-serif';x.fillText('TONIGHT · ALL NIGHT',w/2,250);x.fillRect(30,280,196,6);})}),-W/2+.02,2.5,-6,false);poster.rotation.y=Math.PI/2;g.add(poster);
   const pole=M('#2c2f36',{metalness:.6,roughness:.4});
   for(const [x,z] of [[-6.6,9],[6.6,1],[-6.6,-7],[6.6,-14]]){g.add(cyl(.07,.09,4.4,pole,x,2.2,z));g.add(box(.9,.08,.12,pole,x+(x<0?.4:-.4),4.35,z));g.add(mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffe2a0}),x+(x<0?.8:-.8),4.2,z,false));addLight(g,0xffd58a,2.4,12,x+(x<0?.8:-.8),4,z);col.push({x,z,r:.3});}
@@ -826,7 +829,7 @@ const BUILD=[
   const bike=new THREE.Group(),chrome=M('#e8ecf0',{metalness:1,roughness:.15}),blk=M('#111');for(const z of [-.75,.75]){const t=mesh(new THREE.TorusGeometry(.33,.09,8,20),blk,0,.42,z);t.rotation.y=Math.PI/2;bike.add(t);}
   bike.add(box(.25,.3,1.1,M('#7a0f14',{roughness:.3,metalness:.4}),0,.78,0));bike.add(box(.3,.12,.6,blk,0,.95,-.3));bike.add(box(.3,.35,.4,chrome,0,.5,.05));const hb=cyl(.025,.025,.8,chrome,0,1.12,.6);hb.rotation.z=Math.PI/2;bike.add(hb);const fk=cyl(.03,.03,.8,chrome,0,.8,.7);fk.rotation.x=-.35;bike.add(fk);
   bike.position.set(5.1,0,-10.6);bike.rotation.y=-.2;g.add(bike);col.push({x:5.1,z:-10,r:.6},{x:5.1,z:-11.2,r:.6});
-  const dr=door(g,0,-D/2+.05,'RUFF HAUS →',M('#40261a'));
+  const dr=door(g,0,-D/2+.05,'BILLY CLUB →',M('#40261a'));
   return {g,W:W-.4,D,col,boxes:[],door:dr,bg:0x0b1030,fog:[0x0b1030,12,44],hemi:[0x8fa8ff,0x221a10,.55],sun:[0x9fb4ff,.45],start:[0,D/2-2]};},
  // 2 RUFF HAUS
  ()=>{const W=13,D=16,H=4.5,g=new THREE.Group(),col=[],boxes=[];
@@ -841,7 +844,7 @@ const BUILD=[
   const st=cyl(2.2,2.3,.42,M('#2b3aa8',{roughness:.5}),-3.2,.21,-5.4,32);g.add(st);col.push({x:-3.2,z:-5.4,r:2.35});g.add(cyl(.045,.045,H,chrome,-3.6,H/2,-5.9,10));
   const jb=new THREE.Group();jb.add(box(1.1,1.5,.6,M('#6a2a10',{roughness:.4}),0,.75,0));const arch=mesh(new THREE.CylinderGeometry(.55,.55,.6,20,1,false,-Math.PI/2,Math.PI),M('#ffb020',{emissive:'#ff8a00',emissiveIntensity:.9}),0,1.5,0);arch.rotation.x=Math.PI/2;arch.rotation.y=Math.PI/2;jb.add(arch);jb.add(box(.8,.5,.05,M('#ffd76a',{emissive:'#ffb000',emissiveIntensity:.7}),0,1.05,.31));jb.position.set(1.4,0,-D/2+.4);g.add(jb);col.push({x:1.4,z:-D/2+.5,r:.7});
   const post=mesh(new THREE.PlaneGeometry(1.6,1.6),new THREE.MeshBasicMaterial({map:logoTex,transparent:true}),-.6,2.5,-D/2+.02,false);g.add(post);
-  const neon=mesh(new THREE.PlaneGeometry(3.6,.9),new THREE.MeshBasicMaterial({map:signTex('RUFF HAUS','#3df0ff','rgba(0,0,0,0)',96),transparent:true}),-W/2+.02,3.3,1,false);neon.rotation.y=Math.PI/2;g.add(neon);
+  const neon=mesh(new THREE.PlaneGeometry(3.6,.9),new THREE.MeshBasicMaterial({map:signTex('BILLY CLUB','#3df0ff','rgba(0,0,0,0)',96),transparent:true}),-W/2+.02,3.3,1,false);neon.rotation.y=Math.PI/2;g.add(neon);
   addLight(g,0xff3fa0,3,9,-3.2,3.6,-4.5);addLight(g,0x4f7bff,2.5,10,-1.5,3.8,-3);addLight(g,0xffc070,2.6,10,4,3.6,0);addLight(g,0xffb040,1.6,6,1.4,2.2,-D/2+1.5);
   const dr=door(g,4.2,-D/2+.05,'THE TUNNEL →',M('#111'));
   return {g,W,D,col,boxes,door:dr,bg:0x0c1030,fog:[0x0c1030,14,40],hemi:[0x9fb0ff,0x1a2a2a,.6],sun:[0xc8d4ff,.4],start:[0,D/2-1.5],stage:{x:-3.2,z:-5.4}};},
@@ -874,7 +877,7 @@ async function inlineBar(){const el=document.getElementById('barInline');if(!el)
  const buf=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
  return await new Promise((ok,bad)=>new THREE.GLTFLoader().parse(buf,'',gl=>ok(gl.scene),bad));}
 function preloadBar(){if(barP)return barP;barStat='loading';barP=new Promise(res=>{if(!THREE.GLTFLoader){barStat='failed: 3D model loader script did not load';res(null);return;}
- const done=b=>{res(b);if(b&&S.room===2&&mode==='game'&&R&&!R.glb&&!dooring&&!busy){const p=player.root.position.clone();loadRoom(2);player.root.position.copy(p);toast('RUFF HAUS','Your Blender bar just loaded',true);}};
+ const done=b=>{res(b);if(b&&S.room===2&&mode==='game'&&R&&!R.glb&&!dooring&&!busy){const p=player.root.position.clone();loadRoom(2);player.root.position.copy(p);toast('THE BILLY CLUB','Your Blender bar just loaded',true);}};
  const got=BAR_FILES.map(()=>0),tot=BAR_FILES.map(()=>0);const upd=()=>{const T_=tot.reduce((a,b)=>a+b,0);if(T_){barPct=got.reduce((a,b)=>a+b,0)/T_;barStat='loading '+Math.round(barPct*100)+'%';}};
  const loader=new THREE.GLTFLoader();
  const one=(u,k)=>new Promise((ok,bad)=>{try{loader.load(u,gl=>ok(gl.scene),e=>{if(e){got[k]=e.loaded||0;tot[k]=e.total||tot[k];upd();}},err=>bad(err));}catch(e){bad(e);}});
@@ -1056,7 +1059,7 @@ async function encounter(n){
  }finally{dlgClose();$('#bubs').classList.remove('hush');}
  n.g.mode=prevMode;n.turnTo=null;busy=false;
  qEvent({type:'enc',npc:d.id,res});save();
- if(d.final&&res==='talk')setTimeout(ending,600);
+ if(res==='talk'&&allTalked()&&!S.done)setTimeout(ending,600);
 }
 
 /* ===== BEER: grab one at the bar, Enter to drink, or take it to Buck ===== */
@@ -1145,7 +1148,7 @@ $('#wShop').onclick=()=>{closeM($('#mWard'));renderShop();openM('mShop');};
 let prevR=null,prevS=null,prevC=null,prevG=null;
 function prevBuild(){if(!prevR){prevR=new THREE.WebGLRenderer({canvas:$('#wCan'),antialias:true,alpha:true});prevR.outputEncoding=THREE.sRGBEncoding;prevR.setSize(520,680,false);prevS=new THREE.Scene();prevS.add(new THREE.HemisphereLight(0xdfe6ff,0x2a2a40,.85));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,4,5);prevS.add(dl);const rl=new THREE.DirectionalLight(0x7fa0ff,.5);rl.position.set(-3,2,-3);prevS.add(rl);prevC=new THREE.PerspectiveCamera(30,520/680,.1,30);prevC.layers.enable(1);prevC.position.set(0,1.15,5.4);prevC.lookAt(0,1.02,0);}
  const ry=prevG?prevG.root.rotation.y:0;if(prevG)prevS.remove(prevG.root);prevG=makeGuy(playerLook());prevG.root.rotation.y=ry;prevS.add(prevG.root);}
-function renderQuests(){const q=ROOMS[S.room].quests,d=qd();$('#qList').innerHTML=q.map((x,i)=>`<li class="${d[i]?'done':''}">${d[i]?'✔':'☐'} ${esc(x.t)}</li>`).join('');$('#qNote').textContent=R&&R.door?(R.unlocked?'Door is open. Head to the back.':'Finish 2 of 3 to unlock the door to '+ROOMS[S.room].next+'.'):'Get The Sheriff to talk to finish the game.';}
+function renderQuests(){const q=ROOMS[S.room].quests,d=qd();$('#qList').innerHTML=q.map((x,i)=>`<li class="${d[i]?'done':''}">${d[i]?'✔':'☐'} ${esc(x.t)}</li>`).join('');$('#qNote').textContent=R&&R.door?(R.unlocked?'Door is open. Head to the back.':'Finish 2 of 3 to unlock the door to '+ROOMS[S.room].next+'.'):'Get all 4 guys to talk to finish the game.';}
 $('#bShop').onclick=()=>{renderShop();openM('mShop');SFX.click();};
 $('#bAlbum').onclick=()=>{renderAlbum();openM('mAlbum');SFX.click();};
 $('#bLines').onclick=()=>{renderLinesEd();openM('mLines');SFX.click();};
@@ -1157,7 +1160,7 @@ $('#songFile').onchange=e=>{const f=e.target.files[0];if(!f)return;saveSong(f);M
 $('#bEye').onclick=()=>{if(target&&!busy)inspect(target);};
 $('#bHand').onclick=()=>{if(target&&!busy)encounter(target);};
 
-function renderOpt(){const mx=S.cheat?3:(S.maxRoom||0);$('#roomPick').innerHTML='<button class="chip on">Ruff Haus</button>';
+function renderOpt(){const mx=S.cheat?3:(S.maxRoom||0);$('#roomPick').innerHTML='<button class="chip on">The Billy Club</button>';
  $('#barStat').textContent='Blender bar: '+barStat+' · Cop model: '+copStat;$('#barRetry').hidden=!barStat.startsWith('failed');
  $('#cheatMsg').textContent=S.cheat?'ROSEBUD is active: all rooms and clothes unlocked.':'';}
 function cheat(code){if(String(code).trim().toUpperCase()!=='ROSEBUD'){$('#cheatMsg').textContent='Nope.';SFX.brush();return;}
@@ -1228,7 +1231,7 @@ function step(dt){
 }
 async function goRoom(i){dooring=true;SFX.door();clearBubs();if(tagEl){tagEl.remove();tagEl=null;}
  $('#fadeLv').textContent='Level '+(i+1);$('#fadeNm').textContent=ROOMS[i].name;$('#fade').classList.add('on');await sleep(400);
- if(i===2&&!BAR&&barP){$('#fadeLv').textContent='Loading the Ruff Haus…';const iv=setInterval(()=>{$('#fadeLv').textContent='Loading the Ruff Haus… '+Math.round(barPct*100)+'%';},300);await Promise.race([barP,sleep(90000)]);clearInterval(iv);}
+ if(i===2&&!BAR&&barP){$('#fadeLv').textContent='Loading the Billy Club…';const iv=setInterval(()=>{$('#fadeLv').textContent='Loading the Billy Club… '+Math.round(barPct*100)+'%';},300);await Promise.race([barP,sleep(90000)]);clearInterval(iv);}
  S.room=i;S.maxRoom=Math.max(S.maxRoom||0,i);loadRoom(i);save();updPortrait();await sleep(1500);$('#fade').classList.remove('on');dooring=false;
  setTimeout(()=>toast('NEW LINES UNLOCKED',i===1?'You can now rewrite line 2 (tap 3)':'All 3 lines are open now (tap 3)',true),3400);}
 
@@ -1361,7 +1364,7 @@ function toLinesScreen(){$('#start').onclick();}
 $('#toLines').onclick=()=>{S.name=($('#cName').value.trim()||'Butch').slice(0,16);S.lines[0]=S.lines[0].replace(/Butch/,S.name);['L1','L2','L3'].forEach((id,i)=>$('#'+id).value=S.lines[i]);show('lines');SFX.click();};
 $('#start').onclick=()=>{['L1','L2','L3'].forEach((id,i)=>S.lines[i]=$('#'+id).value.trim()||S.lines[i]);S.cash=40;S.room=2;S.maxRoom=2;S.owned=[];S.worn=[];startGame();};
 async function startGame(){S.room=2;loadCop();if(cg){scene.remove(cg.root);cg=null;}camera.clearViewOffset();resize();preloadBar();
- if(S.room===2&&!BAR&&barP){show(null);$('#fadeLv').textContent='Loading the Ruff Haus…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');await Promise.race([barP,sleep(90000)]);}
+ if(S.room===2&&!BAR&&barP){show(null);$('#fadeLv').textContent='Loading the Billy Club…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');await Promise.race([barP,sleep(90000)]);}
  if(!COP&&copP){show(null);$('#fadeLv').textContent='Loading the boys…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');await Promise.race([copP,sleep(60000)]);}mode='game';show(null);$('#hud').classList.add('on');setCash(S.cash);
  player=null;loadRoom(S.room);updPortrait();save();Music.start();
  $('#fadeLv').textContent='Level 1';$('#fadeNm').textContent=ROOMS[S.room].name;$('#fade').classList.add('on');setTimeout(()=>$('#fade').classList.remove('on'),1600);
