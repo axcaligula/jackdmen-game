@@ -376,6 +376,7 @@ window.JSD="https://cdn.jsdelivr.net/gh/axcaligula/jackdmen-game@8b3baf22ec8d56c
 window.BAR_SETS={desktop:[JSD+"bar/bar_base.glb",JSD+"bar/bar_bike.glb",JSD+"bar/bar_juke.glb",JSD+"bar/bar_props.glb"],mobile:[JSD+"bar/bar_phone.glb"]};
 window.COP_URL=window.COP_URL||(JSD+"bar-cops/cop.glb");
 window.GUY_URL=window.GUY_URL||(JSD+"bar-cops/loadguy.glb");
+window.GUS_URL=window.GUS_URL||(JSD+"bar-cops/gus.glb");
 window.altUrl=u=>window.JSD&&u.indexOf(window.JSD)===0?(u.slice(window.JSD.length).indexOf("bar-cops/")===0?u.slice(window.JSD.length+9):"../"+u.slice(window.JSD.length)):null;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -488,7 +489,7 @@ const NPCS=[
   brush:['I\'m working, honey.','Tip first.','Keep watching. Don\'t talk.'],pol:['BUCK ON STAGE','BUCK — TIPS IN THE BOOT','BUCK — ENCORE']},
  {id:'gus',room:2,name:'Gus',title:'Bartender',pos:[5.6,0],ry:-1.57,likes:['smarts','charm'],dcAdj:0,range:2.9,
   keys:['drink','whiskey','beer','story','listen','regular','pour','tab'],
-  look:{top:'tank',topColor:'#151515',muscle:.55,weight:.75,skin:SKINS[2],hair:HAIRS[4],stache:true,pants:'#222'},
+  look:{model:'gus',top:'tank',topColor:'#151515',muscle:.55,weight:.75,skin:SKINS[2],hair:HAIRS[4],stache:true,pants:'#222'},
   amb:['What\'re you drinking?','Tab\'s open. Don\'t make me close it.','I\'ve heard every line in the book.','Vinnie send you?','Last call is whenever I say.'],
   talk:[['Vinnie said you\'d be in.','Here\'s one on the house.','The Tunnel\'s out back. Not for amateurs.'],['You\'re a regular now.','The Sheriff runs the Tunnel.','He only talks to men with swagger and grit.']],
   brush:['Order something or move.','Heard it before.','Next.'],pol:['GUS BEHIND THE BAR','GUS — LAST CALL','GUS — ON THE HOUSE']},
@@ -757,7 +758,7 @@ function skClone(src){const clone=src.clone(),sm=new Map(),cm=new Map();parallel
 function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
  const meshes=[];src.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o);});
  const clips={};for(const c0 of gl.animations){const c=c0.clone();for(const tr of c.tracks){if(/Hips\.position$/.test(tr.name)){const v=tr.values,L=v.length;const f0=[v[0],v[1],v[2]],fl=[v[L-3],v[L-2],v[L-1]];const rng=[0,1,2].map(a=>{let lo=1e9,hi=-1e9;for(let i=a;i<L;i+=3){if(v[i]<lo)lo=v[i];if(v[i]>hi)hi=v[i];}return hi-lo;});const dr=[0,1,2].map(a=>Math.abs(fl[a]-f0[a])),md=Math.max(...dr),mr=Math.max(...rng);if(md>1e-4&&md>.2*mr)for(let a=0;a<3;a++)if(dr[a]>.25*md)for(let i=a;i<L;i+=3)v[i]=f0[a];}}
-  const n=c.name.toLowerCase();const key=n.includes('idle')?'idle':n.includes('walk')?'walk':n.includes('danc')?'dance':n.includes('kiss')?'kiss':n.includes('drink')?'drink':n;clips[key]=c;}
+  const n=c.name.toLowerCase();const key=(n.includes('idle')||n.includes('listen'))?'idle':n.includes('walk')?'walk':n.includes('danc')?'dance':n.includes('kiss')?'kiss':n.includes('drink')?'drink':n;clips[key]=c;}
  if(!clips.idle)clips.idle=Object.values(clips)[0];
  /* measure the real standing height from the skeleton in its Idle pose (the mesh's bind box can be in different units) */
  let minY=Infinity,maxY=-Infinity;try{const mx=new THREE.AnimationMixer(src),a=mx.clipAction(clips.idle);a.play();mx.update(0);src.updateMatrixWorld(true);const v=new THREE.Vector3();
@@ -800,16 +801,19 @@ function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({col
  for(let i=0;i<8;i++){const t=i/8*Math.PI*2;for(const y of [-.018,.018]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),st);s.position.set(Math.cos(t)*.064,y,Math.sin(t)*.064);g.add(s);}}
  g.traverse(x=>{if(x.isMesh)x.frustumCulled=false;});return g;}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
- const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}res(COP);},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
+ const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}const xp=COP?loadXModel('gus',window.GUS_URL||'gus.glb'):Promise.resolve();Promise.race([xp,sleep(45000)]).then(()=>res(COP));},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
+/* guys with their own models (Meshy + Mixamo rig); everyone else is the cop */
+const XMODELS={};
+function loadXModel(id,u){return new Promise(res=>{const go=(url,again)=>new THREE.GLTFLoader().load(url,gl=>{try{XMODELS[id]=prepCop(gl);}catch(e){console.warn('model '+id,e);}res();},undefined,e=>{const a=again&&window.altUrl&&altUrl(url);if(a){go(a,false);return;}console.warn('model '+id+' failed',e);res();});go(u,true);});}
 const COP_CUFF={s:1,y:-.02};
 const MODECLIP={walk:'walk',dance:'dance',kiss:'kiss',hold:'drink',pull:'idle',flex:'idle',cross:'idle',idle:'idle'};
-function makeCop(o){o=o||{};const root=new THREE.Group(),body=new THREE.Group();root.add(body);
+function makeCop(o){o=o||{};const MD=(o.model&&XMODELS[o.model])||COP;const root=new THREE.Group(),body=new THREE.Group();root.add(body);
  const hs=.97+(o.height!=null?o.height:.5)*.06;body.scale.setScalar(hs);
- const m=skClone(COP.scene);m.scale.multiplyScalar(COP.k);m.position.y+=COP.yOff;body.add(m);
- const mixer=new THREE.AnimationMixer(m),acts={};for(const [n,c] of Object.entries(COP.clips)){acts[n]=mixer.clipAction(c);}
+ const m=skClone(MD.scene);m.scale.multiplyScalar(MD.k);m.position.y+=MD.yOff;body.add(m);
+ const mixer=new THREE.AnimationMixer(m),acts={};for(const [n,c] of Object.entries(MD.clips)){acts[n]=mixer.clipAction(c);}
  const dummy=new THREE.Object3D();dummy.userData.hand=new THREE.Object3D();
  const meshes=[];m.traverse(x=>{if(x.isMesh)meshes.push(x);});
- const cf={tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots,gloves:!!o.gloves};if(cf.tank||cf.jacket||cf.boots||cf.gloves)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
+ const cf=MD!==COP?{}:{tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots,gloves:!!o.gloves};if(cf.tank||cf.jacket||cf.boots||cf.gloves)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
  if(o.cuffs){m.updateMatrixWorld(true);for(const side of ['Left','Right']){const hb=m.getObjectByName('mixamorig'+side+'Hand');if(!hb)continue;const v=new THREE.Vector3();hb.getWorldScale(v);const s=(1/(v.x||1))*COP_CUFF.s;const c=makeCuff();c.scale.setScalar(s);c.position.set(0,COP_CUFF.y/(v.x||1),0);hb.add(c);}}
  return {cop:true,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
 function animCop(g,dt,instant){let want=MODECLIP[g.mode]||'idle';if(!g.acts[want])want='idle';
