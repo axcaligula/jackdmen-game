@@ -151,6 +151,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 #dlg::before{content:'';position:absolute;inset:0;z-index:-1;background:#fff;border:4px solid #111;border-radius:22px;box-shadow:6px 7px 0 rgba(0,0,0,.45)}
 #dlgN{position:absolute;top:-27px;left:16px;background:#f5c518;color:#111;border:3px solid #111;border-radius:10px;padding:0 14px;font:400 31px/1.2 Impact,Anton,'Arial Narrow',sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.01em;box-shadow:2px 3px 0 #111;z-index:2}
 #dlgN.me{background:#5b8fc9;color:#fff}
+#dPic{position:absolute;left:34px;bottom:calc(100% - 30px);height:min(46vh,430px);width:auto;max-width:70%;z-index:-2;pointer-events:none;display:none;filter:drop-shadow(4px 6px 0 rgba(0,0,0,.25));transform-origin:50% 100%}
+#dPic.on{display:block}#dPic.pop{animation:dpop .22s ease-out}@keyframes dpop{0%{transform:scale(.94) translateY(8px)}100%{transform:none}}
+@media (max-width:700px){#dPic{height:min(36vh,300px);left:14px}}
 #dlgT{font:400 clamp(19px,2.6vw,24px)/1.28 'Jack Armstrong',Archivo,sans-serif;letter-spacing:.02em;min-height:54px;padding-top:8px}
 #dlgB{display:flex;justify-content:flex-end;gap:10px;margin-top:4px}
 #dlgB button{font:400 19px Impact,Anton,sans-serif;font-style:italic;text-transform:uppercase;color:#111;border:3px solid #111;border-radius:10px;padding:4px 15px;min-height:40px;cursor:pointer;background:#f5c518;box-shadow:2px 3px 0 #111}
@@ -246,7 +249,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="bubs"></div><div id="dlg"><div id="dlgN"></div><div id="dlgT"></div><div id="dlgC"></div><div id="dlgB"><button id="dlgX">Exit ✕</button><button id="dlgNx">Next ▸</button></div></div><div id="act"><button id="actA"></button><button id="actB" class="alt"></button></div>
+<div id="bubs"></div><div id="dlg"><img id="dPic" alt="" draggable="false"><div id="dlgN"></div><div id="dlgT"></div><div id="dlgC"></div><div id="dlgB"><button id="dlgX">Exit ✕</button><button id="dlgNx">Next ▸</button></div></div><div id="act"><button id="actA"></button><button id="actB" class="alt"></button></div>
 
 <!-- AGE GATE -->
 <section id="gate" class="screen pat on">
@@ -394,10 +397,11 @@ const ITEMS=[
  {id:'tank',name:'White Tank',price:15,fx:{},slot:'top',d:'Classic. Ribbed, bright white.'},
  {id:'cuffs',name:'Leather Cuffs',price:30,fx:{},slot:'hands',d:'Black leather wrist cuffs with steel studs.'},
  {id:'boots',name:'Black Boots',price:45,fx:{},slot:'feet',d:'Tall, black, built to last all night.'},
- {id:'jacket',name:'Leather Jacket',price:90,fx:{},slot:'jacket',d:'Smells like a motorcycle.'}
+ {id:'jacket',name:'Leather Jacket',price:90,fx:{},slot:'jacket',d:'Smells like a motorcycle.'},
+ {id:'gloves',name:'Fingerless Gloves',price:25,fx:{},slot:'gloves',d:'Black leather lifting gloves. Fingers out.'}
 ];
 const IT=id=>ITEMS.find(i=>i.id===id)||{fx:{},slot:'x'};
-const SLOTN={hat:'Hat',eyes:'Eyes',top:'Top',jacket:'Jacket',hands:'Hands',belt:'Belt',pants:'Bottom',feet:'Boots',pocket:'Pocket'};
+const SLOTN={gloves:'Gloves',hat:'Hat',eyes:'Eyes',top:'Top',jacket:'Jacket',hands:'Hands',belt:'Belt',pants:'Bottom',feet:'Boots',pocket:'Pocket'};
 const SLOTO=Object.keys(SLOTN);
 const SKINS=['#f1c9a5','#d9a27a','#b87a52','#8a5636','#5a3622'];
 const HAIRS=['#1a1310','#4a2f1d','#d8b25a','#a8461f','#9a9a9a'];
@@ -476,9 +480,9 @@ const NPCS=[
  {id:'chet',room:2,name:'Chet',title:'Gym rat',pos:[-0.6,-2.4],ry:.3,likes:['swagger','brawn'],dcAdj:0,prop:'mug',
   keys:['gym','pump','lift','protein','big','beach','chest','reps'],
   look:{muscle:.9,weight:.2,skin:SKINS[0],hair:HAIRS[2],style:'flat',pants:'#2b3347'},
-  amb:['Chest day, every day.','Bro. Bro. Look.','This beer is post-workout.','You lift? You should lift.','I\'m not flexing. This is just me.'],
+  amb:['Chest day, every day.','Bro. Bro. Look.','Micro brews only bro.','You lift? You should lift.','I\'m not flexing. This is just me.'],
   talk:[['Bro! You get it!','Wanna spot me sometime?','Isaiah\'s deep. Talk real with him.'],['Okay okay, respect.','Your lines hit like a protein shake.']],
-  brush:['Nah bro.','Come back after leg day.','I\'m busy. Flexing.'],pol:['CHET — POST-WORKOUT','CHET — CHEST DAY','CHET — MIRROR SELFIE']},
+  brush:['Nah bro.','Come back after leg day.','I\'m busy. Flexing.'],pol:['CHET — POST-WORKOUT','CHET — CHEST DAY','CHET — BIKINI BEACH SELFIE']},
  {id:'isaiah',room:2,name:'Isaiah',title:'The quiet one',pos:[2.8,-6],ry:-.4,likes:['grit','charm'],dcAdj:1,
   keys:['real','honest','deep','quiet','soul','true','art','eyes'],
   look:{muscle:.8,weight:.3,skin:SKINS[4],hair:HAIRS[0],style:'dreads',beard:true,stache:true,pants:'#33415a'},
@@ -513,9 +517,28 @@ const SCRIPT={
  isaiah:{open:'...',right:'I\'ll be honest with you. I\'m nervous.',wrong:['Smile! You look bored.','I\'m the most interesting guy in here.'],item:'cowboy'},
  sheriff:{open:'Say your piece.',right:'I\'m working class. Boots and brass.',wrong:['Nice hat. Is it real?','I\'m just a tourist.'],item:'muir'}};
 /* clues, said by another guy */
-const CLUES={buck:['Chet? Wear gloves like you lift. Or say protein, he can\'t resist.'],chet:['Isaiah melts for a cowboy hat. Or tell him you\'re honest.'],isaiah:['Gus likes a man in aviator shades. Or order a whiskey.'],
+const CLUES={buck:['Chet? Wear fingerless gloves like you lift. Or talk about meal prepping, he can\'t resist.'],isaiah:['Gus likes a man in aviator shades. Or order a whiskey.'],
  gus:['Buck\'s always thirsty. Grab a beer from me and take it to him. Or wear a harness, or ask him to dance.']};
 for(const n of NPCS){if(SCRIPT[n.id])Object.assign(n,SCRIPT[n.id]);if(CLUES[n.id])n.amb=n.amb.concat(CLUES[n.id],CLUES[n.id]);}
+/* ===== CHET: his question chain + reaction pictures (Apollo's script) ===== */
+const CHET_PICS=['main','thumbs','bored','nothanks','laugh','intrigued','angry','ignoring','turnedon','inlove','showoff'];
+const CHET_FLOW={
+ qs:[
+  {pic:'main',ask:'Bro. You lift?',right:'Only after my protein shake, bro.',wrong:['Lift what?','Cardio\'s all I need.'],
+   missPic:'bored',miss:['Nah bro.','You should get a membership at the gym.','I can\'t stay out too late.'],winPic:'laugh',win:['Funny man.']},
+  {pic:'intrigued',ask:'What\'s your split?',right:'Push, pull, legs. Monday through Friday.',wrong:['Is that an app?','I\'m too cute to care about all of that...'],
+   missPic:'nothanks',miss:['Weak.','Not looking for laughs.','Sorry, I thought you were serious.'],winPic:'thumbs',win:['Peak optimization, bro!']},
+  {pic:'main',ask:'Nice! How do you cook your steaks?',right:'Medium rare, like \'em juicy.',wrong:['Hello? I\'m a vegetarian?!','I don\'t cook, I eat out.'],
+   missPic:'angry',miss:['Hey bro, I had a long day.','Sorry bro.','Lame.'],winPic:'showoff',win:['Bro! You get it!','Wanna spot me sometime?','Feel em, smell em, lick em.'],
+   reward:1,after:{pic:'main',lines:['Isaiah melts for a cowboy hat. Or tell him you\'re honest.']}},
+  {gear:'gloves',pic:'main',ask:'You\'re like JACK\'D.',right:'Got to look good to feel good.',wrong:['You\'re so superficial.','It\'s a marathon not a race.'],
+   missPic:'turnedon',miss:['You\'re OK with me bro.','Let me know if anyone\'s bothering you.','Let me train you sometime.'],winPic:'main',win:['I usually charge for these.'],reward:'all'}],
+ returnSome:{pic:'turnedon',lines:['Want to smell my jock strap?','You into bear hugs?','You got a hot body man.']},
+ returnAll:{pic:'inlove',lines:['You\'re like a Greek god.','I want to get bigger for you.','Smell my post gym pit bro.']},
+ ignore:{pic:'ignoring',lines:['I need to burp.','BURP.','Hey man, don\'t block the guys from seeing me.']},
+ ignoreT:30};
+{const c=NPCS.find(n=>n.id==='chet');if(c){c.flow=CHET_FLOW;c.pics=Object.fromEntries(CHET_PICS.map(k=>[k,(window.CHET_PICS_URL||{})[k]||('chet/'+k+'.webp')]));
+ c.ambF=()=>{const st=S.flow&&S.flow.chet;return st&&st.got>0?c.amb.concat(['Isaiah melts for a cowboy hat. Or tell him you\'re honest.']):c.amb;};}}
 /* the Billy Club: just Buck, Gus, Chet and Isaiah (no Sheriff, nobody from the other rooms) */
 for(let i=NPCS.length-1;i>=0;i--)if(NPCS[i].room!==2||NPCS[i].id==='sheriff')NPCS.splice(i,1);
 const allTalked=()=>NPCS.every(n=>S.talks&&S.talks[n.id]);
@@ -736,23 +759,23 @@ function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
 function clothMap(o){const g=o.geometry,pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(!si||!sw)return;
  const nm=o.skeleton.bones.map(b=>b.name.replace(/^mixamorig:?/,''));const bp=o.skeleton.boneInverses.map(m=>new THREE.Vector3().setFromMatrixPosition(m.clone().invert()));
  const at=n=>{const i=nm.indexOf(n);return i<0?null:bp[i];};const hips=at('Hips'),spine=at('Spine'),neck=at('Neck'),knee=at('LeftLeg'),ank=at('LeftFoot');if(!hips||!spine||!neck||!knee||!ank)return;
- const grp=nm.map(n=>/^(Hips|Spine\d?)$/.test(n)?1:/Shoulder$/.test(n)?2:/(Arm|ForeArm)$/.test(n)?3:0);
+ const grp=nm.map(n=>/^(Hips|Spine\d?)$/.test(n)?1:/Shoulder$/.test(n)?2:/(Arm|ForeArm)$/.test(n)?3:/Hand$/.test(n)?4:0);
  const beltY=(hips.y+spine.y)/2,bootY=knee.y+(ank.y-knee.y)*.2,neckY=neck.y,midZ=spine.z,H=neckY-ank.y;
- const N=pos.count,a=new Float32Array(N*3);const w=[0,0,0,0];
- for(let i=0;i<N;i++){w[0]=w[1]=w[2]=w[3]=0;
+ const N=pos.count,a=new Float32Array(N*4);const w=[0,0,0,0,0];
+ for(let i=0;i<N;i++){w[0]=w[1]=w[2]=w[3]=w[4]=0;
   for(const [bi,bw] of [[si.getX(i),sw.getX(i)],[si.getY(i),sw.getY(i)],[si.getZ(i),sw.getZ(i)],[si.getW(i),sw.getW(i)]])w[grp[bi]]+=bw;
   const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ax=Math.abs(x),front=z>midZ+.02*H;
   const tank=(w[1]+(ax<.09*H?w[2]:0))>.5&&y>beltY&&y<neckY-.02*H&&!(front&&y>neckY-.12*H&&ax<.07*H);
   const jacket=(w[1]+w[2]+w[3])>.5&&y>beltY-.05*H&&!(front&&ax<.055*H+Math.max(0,y-(neckY-.35*H))*.25);
-  a[i*3]=tank?1:0;a[i*3+1]=jacket?1:0;a[i*3+2]=y<bootY?1:0;}
- g.setAttribute('cloth',new THREE.BufferAttribute(a,3));}
+  a[i*4]=tank?1:0;a[i*4+1]=jacket?1:0;a[i*4+2]=y<bootY?1:0;a[i*4+3]=w[4]>.5?1:0;}
+ g.setAttribute('cloth',new THREE.BufferAttribute(a,4));}
 /* shader: paint the clothing over the skin texture (flags baked in, one small program per outfit) */
-function clothMat(base,f){const m=base.clone();const key=(f.tank?'T':'')+(f.jacket?'J':'')+(f.boots?'B':'');
+function clothMat(base,f){const m=base.clone();const key=(f.tank?'T':'')+(f.jacket?'J':'')+(f.boots?'B':'')+(f.gloves?'G':'');
  m.onBeforeCompile=sh=>{CEL_RIM(sh);
-  sh.vertexShader='attribute vec3 cloth;\nvarying vec3 vCloth;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth=cloth;');
-  sh.fragmentShader='varying vec3 vCloth;\nfloat leather=0.0;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  sh.vertexShader='attribute vec4 cloth;\nvarying vec4 vCloth;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth=cloth;');
+  sh.fragmentShader='varying vec4 vCloth;\nfloat leather=0.0;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  { float mJ=${f.jacket?'step(0.5,vCloth.y)':'0.0'}; float mB=${f.boots?'step(0.5,vCloth.z)':'0.0'}; float mT=${f.tank?'step(0.5,vCloth.x)':'0.0'}*(1.0-mJ);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.86,0.83),mT); leather=max(mJ,mB); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.028,0.026,0.03),leather); }`)
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.86,0.83),mT); leather=max(max(mJ,mB),${f.gloves?'step(0.5,vCloth.w)':'0.0'}); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.028,0.026,0.03),leather); }`)
    .replace('#include <tonemapping_fragment>','{ float sp=dot(normalize(normal),normalize(vec3(0.35,0.75,0.55))); gl_FragColor.rgb+=leather*step(0.9,sp)*vec3(0.14,0.14,0.17); }\n#include <tonemapping_fragment>');};
  m.customProgramCacheKey=()=>'copcloth'+key;return m;}
 /* leather wrist cuffs with steel studs, riding the hand bones */
@@ -770,7 +793,7 @@ function makeCop(o){o=o||{};const root=new THREE.Group(),body=new THREE.Group();
  const mixer=new THREE.AnimationMixer(m),acts={};for(const [n,c] of Object.entries(COP.clips)){acts[n]=mixer.clipAction(c);}
  const dummy=new THREE.Object3D();dummy.userData.hand=new THREE.Object3D();
  const meshes=[];m.traverse(x=>{if(x.isMesh)meshes.push(x);});
- const cf={tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots};if(cf.tank||cf.jacket||cf.boots)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
+ const cf={tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots,gloves:!!o.gloves};if(cf.tank||cf.jacket||cf.boots||cf.gloves)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
  if(o.cuffs){m.updateMatrixWorld(true);for(const side of ['Left','Right']){const hb=m.getObjectByName('mixamorig'+side+'Hand');if(!hb)continue;const v=new THREE.Vector3();hb.getWorldScale(v);const s=(1/(v.x||1))*COP_CUFF.s;const c=makeCuff();c.scale.setScalar(s);c.position.set(0,COP_CUFF.y/(v.x||1),0);hb.add(c);}}
  return {cop:true,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
 function animCop(g,dt,instant){let want=MODECLIP[g.mode]||'idle';if(!g.acts[want])want='idle';
@@ -1036,7 +1059,10 @@ function dlgAsk(name,text,opts){return new Promise(res=>{if(DLG.exit)return res(
  $('#dlgC').innerHTML=opts.map((o,i)=>`<button class="dopt" data-i="${i}"><b>${i+1}</b>${esc(o)}</button>`).join('');DLG.opts=opts;DLG.sel=0;dlgHi();
  DLG.res=i=>{DLG.res=null;DLG.opts=null;$('#dlgC').innerHTML='';SFX.click();res(i);};
  document.querySelectorAll('.dopt').forEach(b=>{b.onclick=e=>{e.stopPropagation();if(DLG.res)DLG.res(+b.dataset.i);};b.onmouseenter=()=>{DLG.sel=+b.dataset.i;dlgHi();};});});}
-function dlgClose(){DLG.on=false;DLG.res=null;DLG.opts=null;$('#dlg').classList.remove('on','choose');}
+function dlgClose(){DLG.on=false;DLG.res=null;DLG.opts=null;$('#dlg').classList.remove('on','choose');dlgPic(null);}
+/* show the guy's drawing for a reaction; hides if there's no picture for it */
+function dlgPic(d,key){const im=$('#dPic');const src=d&&d.pics&&key&&d.pics[key];if(!src){im.classList.remove('on');im.removeAttribute('data-k');return;}
+ if(im.dataset.k===src&&im.classList.contains('on'))return;im.dataset.k=src;im.onload=()=>{im.classList.add('on');im.classList.remove('pop');void im.offsetWidth;im.classList.add('pop');};im.onerror=()=>im.classList.remove('on');im.src=src;}
 /* EXIT: leave the conversation (skips the rest of his lines) */
 function dlgExit(){if(!DLG.res)return;SFX.click();DLG.exit=true;const f=DLG.res;f(DLG.opts?-1:undefined);}
 $('#dlgX').onclick=e=>{e.stopPropagation();dlgExit();};$('#dlgNx').onclick=e=>{e.stopPropagation();if(DLG.res&&!DLG.opts){SFX.click();DLG.res();}};
@@ -1049,7 +1075,7 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 
 /* talk to a guy: his opening line, you pick one of three script answers. Right answer (or his item, or a beer for Buck) = he talks + all 3 Polaroids */
 async function encounter(n){
- if(busy)return;const d=n.def;if(!d.open)return;
+ if(busy)return;const d=n.def;if(d.flow)return encounterFlow(n);if(!d.open)return;
  busy=true;DLG.exit=false;ringT.visible=false;if(tagEl){tagEl.remove();tagEl=null;}
  n.turnTo=faceTo(n.g,player.root.position.x,player.root.position.z);player.root.rotation.y=faceTo(player,n.g.root.position.x,n.g.root.position.z);
  const prevMode=n.g.mode;if(prevMode==='dance')n.g.mode='idle';
@@ -1073,6 +1099,39 @@ async function encounter(n){
     earn(20*room,n.g);await sleep(500);
     if(await kissPrompt(d))await kiss(n);}
    else if(!DLG.exit){await dlgSay(d.name,pick(d.brush));SFX.brush();n.cd=T+6;}
+  }
+ }finally{dlgClose();DLG.exit=false;$('#bubs').classList.remove('hush');}
+ n.g.mode=prevMode;n.turnTo=null;busy=false;
+ qEvent({type:'enc',npc:d.id,res});save();
+ if(res==='talk'&&allTalked()&&!S.done)setTimeout(ending,600);
+}
+
+/* Chet-style talk: a chain of questions, a drawing for every reaction */
+async function encounterFlow(n){
+ const d=n.def,FL=d.flow,st=((S.flow||(S.flow={}))[d.id])||(S.flow[d.id]={q:0,got:0});
+ busy=true;DLG.exit=false;ringT.visible=false;if(tagEl){tagEl.remove();tagEl=null;}
+ n.turnTo=faceTo(n.g,player.root.position.x,player.root.position.z);player.root.rotation.y=faceTo(player,n.g.root.position.x,n.g.root.position.z);
+ const prevMode=n.g.mode;if(prevMode==='dance')n.g.mode='idle';
+ clearBubOf(n.g);clearBubOf(player);$('#bubs').classList.add('hush');
+ const room=S.room+1;let res='again';const say=async(pic,lines)=>{for(const l of lines){if(DLG.exit)return;dlgPic(d,pic);await dlgSay(d.name,l);}};
+ const give=async(idx)=>{dlgClose();const got=[];for(const i of idx){const k=d.id+'_'+i;if(!S.album[k]){S.album[k]={img:snap(n.g,POSE[i%3]),cap:d.pol[i],name:d.name};rs().pols++;}got.push({img:S.album[k].img,cap:d.pol[i]});}
+  n.g.mode='pull';await sleep(450);SFX.shutter();if(idx.length>1){setTimeout(()=>SFX.shutter(),180);setTimeout(()=>SFX.shutter(),360);}flyPols(n.g,got);await sleep(2600);n.g.mode='idle';earn(10*room*idx.length,n.g);await sleep(400);};
+ try{
+  if(n.cd>T){await say(FL.ignore.pic,FL.ignore.lines);res='brush';}
+  else if(st.q>=FL.qs.length){await say(FL.returnAll.pic,FL.returnAll.lines);}
+  else{
+   if(st.got>0)await say(FL.returnSome.pic,FL.returnSome.lines);
+   for(let q=st.q;q<FL.qs.length&&!DLG.exit;q++){const Q=FL.qs[q];
+    if(Q.gear&&!wearing(Q.gear))break;
+    dlgPic(d,Q.pic);const opts=shuf([Q.right,...Q.wrong]);const i=await dlgAsk(d.name,Q.ask,opts);if(i<0)break;
+    await dlgSay('You',opts[i],true);
+    if(opts[i]!==Q.right){st.q=q;dlgPic(d,Q.missPic);DLG.exit=false;await dlgSay(d.name,pick(Q.miss));SFX.brush();n.cd=T+(FL.ignoreT||30);res='brush';break;}
+    SFX.quest();await say(Q.winPic,Q.win);st.q=q+1;
+    if(Q.reward===1){if(!S.talks[d.id]){S.talks[d.id]=1;rs().talks++;}res='talk';await give([0]);st.got=Math.max(st.got,1);
+     if(Q.after){DLG.exit=false;await say(Q.after.pic,Q.after.lines);}}
+    if(Q.reward==='all'){if(!S.talks[d.id]){S.talks[d.id]=1;rs().talks++;}res='talk';await give(d.pol.map((_,i)=>i).filter(i=>!S.album[d.id+'_'+i]));st.got=d.pol.length;
+     if(await kissPrompt(d))await kiss(n);break;}
+   }
   }
  }finally{dlgClose();DLG.exit=false;$('#bubs').classList.remove('hush');}
  n.g.mode=prevMode;n.turnTo=null;busy=false;
@@ -1235,7 +1294,7 @@ function step(dt){
  $('#bEye').classList.toggle('dim',!target);$('#bHand').classList.toggle('dim',!target);
  if(target!==step.lt){if(tagEl){tagEl.remove();tagEl=null;}step.lt=target;}
  if(target&&!bubs.get(target.g)){if(!tagEl){tagEl=document.createElement('div');tagEl.className='bub tag';$('#bubs').appendChild(tagEl);}tagEl.textContent=target.def.name+(target.cd>T?' · wait':'');const b={el:tagEl,g:target.g};posBub(b);}else if(tagEl){tagEl.remove();tagEl=null;}
- ambT-=dt;if(ambT<=0){ambT=rnd(.9,2);const pool=npcs.filter(n=>!bubs.get(n.g)&&n.turnTo==null).map(n=>({g:n.g,lines:(n.def.shadow&&!wearing('towel'))?['Towel, cowboy.','Jeans? In here?','No towel, no talk.','Somebody\'s overdressed.']:n.def.amb})).concat(sils.map(s=>({g:s.g,lines:wearing('towel')?SIL_LINES:['Towel, cowboy.','Jeans? In here?','No towel, no talk.','Somebody\'s overdressed.']})));
+ ambT-=dt;if(ambT<=0){ambT=rnd(.9,2);const pool=npcs.filter(n=>!bubs.get(n.g)&&n.turnTo==null).map(n=>({g:n.g,lines:(n.def.shadow&&!wearing('towel'))?['Towel, cowboy.','Jeans? In here?','No towel, no talk.','Somebody\'s overdressed.']:(n.def.ambF?n.def.ambF():n.def.amb)})).concat(sils.map(s=>({g:s.g,lines:wearing('towel')?SIL_LINES:['Towel, cowboy.','Jeans? In here?','No towel, no talk.','Somebody\'s overdressed.']})));
   const near=pool.filter(o=>o.g.root.position.distanceTo(p)<16);if(near.length){const o=pick(near);if(!bubs.get(o.g)){const far=o.g.root.position.distanceTo(p)>7;say(o.g,pick(o.lines),rnd(2400,3400),far?'far':'');if(!far)SFX.pop();}}}
  if(R.stage&&!qd()[0]&&S.room===2){if(Math.hypot(p.x-R.stage.x,p.z-R.stage.z)<4.4){watchT+=dt;if(Math.floor(watchT)!==Math.floor(watchT-dt)&&watchT<5)toast('WATCHING…',Math.ceil(5-watchT)+'s');if(watchT>=5){watchT=-999;qEvent({type:'watch'});}}}
  if(R.door&&R.unlocked&&!dooring&&Math.hypot(p.x-R.door.x,p.z-R.door.z)<1.2)goRoom(S.room+1);
