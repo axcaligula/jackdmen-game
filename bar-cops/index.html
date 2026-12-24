@@ -725,7 +725,7 @@ function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({col
  for(let i=0;i<8;i++){const t=i/8*Math.PI*2;for(const y of [-.018,.018]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),st);s.position.set(Math.cos(t)*.064,y,Math.sin(t)*.064);g.add(s);}}
  g.traverse(x=>{if(x.isMesh)x.frustumCulled=false;});return g;}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
- new THREE.GLTFLoader().load(window.COP_URL||'cop.glb',gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}res(COP);},undefined,e=>{console.error(e);copStat='failed to load cop.glb';res(null);});});return copP;}
+ new THREE.GLTFLoader().load(window.COP_URL||'cop.glb',gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}res(COP);},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{console.error(e);copStat='failed to load cop.glb';res(null);});});return copP;}
 const COP_CUFF={s:1,y:-.02};
 const MODECLIP={walk:'walk',dance:'dance',kiss:'kiss',hold:'drink',pull:'idle',flex:'idle',cross:'idle',idle:'idle'};
 function makeCop(o){o=o||{};const root=new THREE.Group(),body=new THREE.Group();root.add(body);
