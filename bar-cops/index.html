@@ -1061,7 +1061,7 @@ function dlgAsk(name,text,opts){return new Promise(res=>{if(DLG.exit)return res(
  document.querySelectorAll('.dopt').forEach(b=>{b.onclick=e=>{e.stopPropagation();if(DLG.res)DLG.res(+b.dataset.i);};b.onmouseenter=()=>{DLG.sel=+b.dataset.i;dlgHi();};});});}
 function dlgClose(){DLG.on=false;DLG.res=null;DLG.opts=null;$('#dlg').classList.remove('on','choose');dlgPic(null);}
 /* show the guy's drawing for a reaction; hides if there's no picture for it */
-function fitPic(){const im=$('#dPic'),bx=$('#dlg');if(!im||!bx.classList.contains('on'))return;const top=bx.getBoundingClientRect().top+34,h=Math.max(160,Math.min(top-64,innerHeight*.86,1100));
+function fitPic(){const im=$('#dPic'),bx=$('#dlg');if(!im||!bx.classList.contains('on'))return;const top=bx.getBoundingClientRect().top+34,h=Math.max(160,Math.min(top-84,innerHeight*.86,1100));
  im.style.height=h+'px';im.style.setProperty('--pw',(h*(im.naturalWidth||851)/(im.naturalHeight||900))+'px');}
 addEventListener('resize',fitPic);
 function dlgPic(d,key){const im=$('#dPic');const src=d&&d.pics&&key&&d.pics[key];if(!src){im.classList.remove('on');im.removeAttribute('data-k');return;}
