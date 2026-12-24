@@ -116,11 +116,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 .rbtn svg{width:36px;height:36px}
 .rbtn.dim{opacity:.45}
 .rbtn:active{transform:translateY(3px)}
-#bHand{bottom:24px}#bEye{bottom:104px}#bQuest{bottom:184px}#bBeer{bottom:264px;background:#7a4a12}#bBeer[hidden]{display:none}
+#bHand{bottom:24px}#bMute{bottom:104px}#bQuest{bottom:184px}#bBeer{bottom:264px;background:#7a4a12}#bBeer[hidden]{display:none}
 #quest.hid{display:none}
 #qx{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.35);color:#fff;font:900 14px Archivo;cursor:pointer}
 #quest{padding-right:38px!important}
-@media (max-width:700px){.rbtn{width:58px;height:58px;right:14px}#bHand{bottom:16px}#bEye{bottom:84px}#bQuest{bottom:152px}#bBeer{bottom:220px}}
+@media (max-width:700px){.rbtn{width:58px;height:58px;right:14px}#bHand{bottom:16px}#bMute{bottom:84px}#bQuest{bottom:152px}#bBeer{bottom:220px}}
 #cash{position:absolute;right:14px;top:12px;display:flex;align-items:center}
 #cash .bill{width:54px;height:54px;position:relative;z-index:2;filter:drop-shadow(1px 2px 0 #111)}
 #cash .amt{background:#2a3566;border:2px solid #0d1530;border-radius:10px;margin-left:-20px;padding:6px 48px 6px 30px;font:900 26px Archivo,sans-serif;min-width:150px;text-align:right}
@@ -328,11 +328,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
   <div id="cash"><svg class="bill" viewBox="0 0 54 54"><g transform="rotate(-18 27 27)"><rect x="6" y="14" width="40" height="24" rx="4" fill="#8fd43a" stroke="#111" stroke-width="3"/><rect x="10" y="10" width="40" height="24" rx="4" fill="#a6e848" stroke="#111" stroke-width="3"/><circle cx="30" cy="22" r="6" fill="#6fae22" stroke="#111" stroke-width="2"/></g></svg><span class="amt" id="amt">0</span><button class="plus" id="bShop" aria-label="Shop">+</button></div>
   <div id="pcard" title="Your stats"><div class="ph"><img id="portrait" alt=""></div><div class="lv"><svg viewBox="0 0 52 52"><use href="#ic-star"/></svg><span id="lvl">Level 1</span></div></div>
   <div id="joy"><div class="ar"><i style="left:50%;top:6px;transform:translateX(-50%)">▲</i><i style="left:50%;bottom:6px;transform:translateX(-50%)">▼</i><i style="left:8px;top:50%;transform:translateY(-50%)">◀</i><i style="right:8px;top:50%;transform:translateY(-50%)">▶</i></div><div class="k" id="knob"></div></div>
-  <button class="rbtn dim" id="bEye" aria-label="Look at him"><svg viewBox="0 0 36 36"><path d="M3 18c4-7 9-10 15-10s11 3 15 10c-4 7-9 10-15 10S7 25 3 18z" fill="#fff"/><circle cx="18" cy="18" r="6" fill="#1f2a66"/></svg></button>
+  <button class="rbtn" id="bMute" aria-label="Mute all sound"></button>
   <button class="rbtn dim" id="bHand" aria-label="Talk"><svg viewBox="0 0 36 36"><path d="M18 5C9.7 5 4 10.3 4 16.5c0 3.6 2 6.8 5.2 8.9L7.5 31l6.6-3.6c1.2.3 2.5.4 3.9.4 8.3 0 14-5.3 14-11.3S26.3 5 18 5z" fill="#fff"/><circle cx="12" cy="16.5" r="2" fill="#1f2a66"/><circle cx="18" cy="16.5" r="2" fill="#1f2a66"/><circle cx="24" cy="16.5" r="2" fill="#1f2a66"/></svg></button>
   <button class="rbtn" id="bQuest" aria-label="Quests"><span style="font:900 38px/1 Impact,Anton,sans-serif;font-style:italic;color:#f5c518;text-shadow:2px 2px 0 #111">!</span></button>
   <button class="rbtn" id="bBeer" hidden aria-label="Beer"><svg viewBox="0 0 36 36"><rect x="7" y="9" width="17" height="22" rx="3" fill="#f5c518" stroke="#111" stroke-width="2"/><path d="M24 13h4a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4" fill="none" stroke="#111" stroke-width="2.5"/><path d="M6 10c0-4 4-5 6-4 1-3 7-3 8 0 2-1 6 0 5 4z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg></button>
-  <div id="tip">WASD / arrows move · ENTER talk · beer · drink · K kiss · F look · Q quests · I album</div>
+  <div id="tip">WASD / arrows move · ENTER talk · beer · drink · K kiss · F look · M mute · Q quests · I album</div>
 </div>
 
 <!-- MODALS -->
@@ -575,7 +575,8 @@ const qd=()=>S.q[S.room]||(S.q[S.room]=[false,false,false]);
 
 /* ================= AUDIO ================= */
 let AC=null,master,sfx,mbus;
-function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=.55; master.connect(AC.destination); sfx=AC.createGain(); sfx.connect(master); mbus=AC.createGain(); mbus.gain.value=.32; mbus.connect(master);} if(AC.state==='suspended') AC.resume(); return AC; }
+let MUTED=(()=>{try{return localStorage.getItem('jackd_mute')==='1';}catch(_){return false;}})();
+function ac(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=MUTED?0:.55; master.connect(AC.destination); sfx=AC.createGain(); sfx.connect(master); mbus=AC.createGain(); mbus.gain.value=.32; mbus.connect(master);} if(AC.state==='suspended') AC.resume(); return AC; }
 function tone(f,t0,dur,type='square',vol=.12,f2,bus){ const a=ac(),o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur); g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(vol,t0+.006); g.gain.exponentialRampToValueAtTime(.0008,t0+dur); o.connect(g); g.connect(bus||sfx); o.start(t0); o.stop(t0+dur+.05); }
 let NB=null;
 function noise(t0,dur,vol=.2,hp=2000,bus){ const a=ac(); if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;} const s=a.createBufferSource(); s.buffer=NB; const f=a.createBiquadFilter(); f.type='highpass'; f.frequency.value=hp; const g=a.createGain(); g.gain.setValueAtTime(vol,t0); g.gain.exponentialRampToValueAtTime(.001,t0+dur); s.connect(f); f.connect(g); g.connect(bus||sfx); s.start(t0); s.stop(t0+dur+.02); }
@@ -596,7 +597,7 @@ const SFX={
  door(){const t=now();[262,330,392,523,659].forEach((f,i)=>tone(f,t+i*.1,.4,'square',.06));}
 };
 const Music={on:false,el:null,url:null,timer:null,next:0,step:0,
- start(){ac();this.on=true; if(this.url){ if(!this.el){this.el=new Audio(this.url);this.el.loop=true;this.el.volume=.7;} this.el.play().catch(()=>{}); } else this.synth(); updMusicBtn();},
+ start(){ac();this.on=true; if(this.url){ if(!this.el){this.el=new Audio(this.url);this.el.loop=true;this.el.volume=.7;}this.el.muted=MUTED; this.el.play().catch(()=>{}); } else this.synth(); updMusicBtn();},
  stop(){this.on=false; if(this.el) this.el.pause(); clearInterval(this.timer); this.timer=null; updMusicBtn();},
  setFile(url){const was=this.on; this.stop(); if(this.el){this.el.pause();this.el=null;} this.url=url; if(was||true) this.start();},
  synth(){const a=ac(); this.next=a.currentTime+.05; this.step=0; clearInterval(this.timer); this.timer=setInterval(()=>this.sched(),25);},
@@ -1252,7 +1253,14 @@ $('#bBeer').onclick=()=>{const c=act.cur||[];act(c.indexOf('beer')>=0?c.indexOf(
 $('#bMusic').onclick=()=>{updMusicBtn();openM('mMusic');};
 $('#musToggle').onclick=()=>{Music.on?Music.stop():Music.start();};
 $('#songFile').onchange=e=>{const f=e.target.files[0];if(!f)return;saveSong(f);Music.setFile(URL.createObjectURL(f));};
-$('#bEye').onclick=()=>{if(target&&!busy)inspect(target);};
+/* mute: silences every sound (effects, music) and remembers it */
+const ICON_SND='<svg viewBox="0 0 36 36"><path d="M5 14h6l8-7v22l-8-7H5z" fill="#fff"/><path d="M24 12c2.5 2.5 2.5 9.5 0 12M28 8c5 5 5 15 0 20" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round"/></svg>';
+const ICON_MUTE='<svg viewBox="0 0 36 36"><path d="M5 14h6l8-7v22l-8-7H5z" fill="#fff"/><path d="M24 13l9 10M33 13l-9 10" stroke="#ff4a4a" stroke-width="3.2" stroke-linecap="round"/></svg>';
+function setMute(m){MUTED=!!m;try{localStorage.setItem('jackd_mute',MUTED?'1':'0');}catch(_){}
+ if(master)master.gain.value=MUTED?0:.55;if(Music.el)Music.el.muted=MUTED;
+ const b=$('#bMute');b.innerHTML=MUTED?ICON_MUTE:ICON_SND;b.setAttribute('aria-label',MUTED?'Turn sound on':'Mute all sound');b.classList.toggle('dim',MUTED);}
+setMute(MUTED);
+$('#bMute').onclick=()=>{setMute(!MUTED);if(!MUTED)SFX.click();};
 $('#bHand').onclick=()=>{if(target&&!busy)encounter(target);};
 
 function renderOpt(){const mx=S.cheat?3:(S.maxRoom||0);$('#roomPick').innerHTML='<button class="chip on">The Billy Club</button>';
@@ -1278,7 +1286,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
  if(DLG.on&&mode==='game'){e.preventDefault();dlgKey(e);return;}keys.add(e.key.toLowerCase());
  if(kissPrompt.done){if(e.key==='k'||e.key==='K'||e.key==='Enter')kissPrompt.done(true);if(e.key==='Escape')kissPrompt.done(false);return;}if(mode!=='game'||document.querySelector('.modal.on'))return;
  if(e.key==='Enter'&&!e.repeat){e.preventDefault();act(0);}
- if(e.key==='e'||e.key==='E'){if(target&&!busy)encounter(target);}if(e.key==='f'||e.key==='F'){if(target&&!busy)inspect(target);}
+ if(e.key==='e'||e.key==='E'){if(target&&!busy)encounter(target);}if(e.key==='m'||e.key==='M')setMute(!MUTED);if(e.key==='f'||e.key==='F'){if(target&&!busy)inspect(target);}
  if(e.key==='i'||e.key==='I')$('#bAlbum').click();if(e.key==='q'||e.key==='Q')$('#bQuest').click();});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 const jEl=$('#joy'),kEl=$('#knob');
@@ -1309,7 +1317,7 @@ function step(dt){
  for(const s of sils)animGuy(s.g,dt,T);
  if(busy)target=null;
  ringT.visible=!!target;if(target){ringT.position.set(target.g.root.position.x,target.g.root.position.y+.04,target.g.root.position.z);ringT.material.opacity=.6+.3*Math.sin(T*6);}
- $('#bEye').classList.toggle('dim',!target);$('#bHand').classList.toggle('dim',!target);
+ $('#bHand').classList.toggle('dim',!target);
  if(target!==step.lt){if(tagEl){tagEl.remove();tagEl=null;}step.lt=target;}
  if(target&&!bubs.get(target.g)){if(!tagEl){tagEl=document.createElement('div');tagEl.className='bub tag';$('#bubs').appendChild(tagEl);}tagEl.textContent=target.def.name+(target.cd>T?' · wait':'');const b={el:tagEl,g:target.g};posBub(b);}else if(tagEl){tagEl.remove();tagEl=null;}
  ambT-=dt;if(ambT<=0){ambT=rnd(.9,2);const pool=npcs.filter(n=>!bubs.get(n.g)&&n.turnTo==null).map(n=>({g:n.g,lines:(n.def.shadow&&!wearing('towel'))?['Towel, cowboy.','Jeans? In here?','No towel, no talk.','Somebody\'s overdressed.']:(n.def.ambF?n.def.ambF():n.def.amb)})).concat(sils.map(s=>({g:s.g,lines:wearing('towel')?SIL_LINES:['Towel, cowboy.','Jeans? In here?','No towel, no talk.','Somebody\'s overdressed.']})));
