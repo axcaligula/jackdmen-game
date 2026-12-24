@@ -173,13 +173,15 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 #act.on{display:flex}
 #act button{font-family:'Jack Armstrong',Impact,sans-serif;font-size:20px;letter-spacing:.04em;background:#f5c518;color:#111;border:3px solid #111;border-radius:10px;box-shadow:3px 4px 0 #111;padding:6px 14px;cursor:pointer;text-transform:uppercase}
 #act button.alt{background:#ffb21a}#act button i{font-style:normal;background:#111;color:#f5c518;border-radius:5px;padding:0 6px;margin-right:8px;font-size:15px}
-.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#111;border:3px solid #111;border-radius:14px;padding:6px 11px;font:800 14px/1.25 Archivo,sans-serif;max-width:220px;text-align:center;box-shadow:3px 3px 0 rgba(0,0,0,.4);animation:bp .22s cubic-bezier(.2,1.6,.4,1)}
-.bub::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top-color:#111;border-bottom:0}
-.bub.me{background:var(--yel)}
-.bub.cold{background:#c3cbe6;color:#333}
-.bub.talk{background:#fff;font-size:15px;max-width:260px;border-color:var(--grn)}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#111;--bb:#fff;--bc:#111;border:3px solid var(--bc);border-radius:50%;padding:16px 26px 17px;min-width:100px;font:400 15px/1.2 "Jack Armstrong",Archivo,sans-serif;max-width:230px;text-align:center;box-shadow:3px 4px 0 rgba(0,0,0,.35);margin-top:-14px;animation:bp .22s cubic-bezier(.2,1.6,.4,1)}
+.bub::before,.bub::after{content:"";position:absolute;clip-path:polygon(0 0,100% 0,8% 100%)}
+.bub::before{left:calc(50% - 22px);bottom:-24px;width:30px;height:28px;background:var(--bc)}
+.bub::after{left:calc(50% - 17px);bottom:-16px;width:21px;height:20px;background:var(--bb)}
+.bub.me{background:var(--yel);--bb:var(--yel)}
+.bub.cold{background:#c3cbe6;color:#333;--bb:#c3cbe6}
+.bub.talk{background:#fff;font-size:15px;max-width:270px;--bc:var(--grn)}
 .bub.tag{background:#111;color:var(--yel);font-family:Impact,Anton;font-style:italic;font-weight:400;font-size:16px;letter-spacing:.02em;padding:3px 10px}
-.bub.tag::after{display:none}
+.bub.tag{border-radius:10px;min-width:0;margin-top:0;border:0}.bub.tag::after,.bub.tag::before{display:none}
 .bub.far{opacity:.75;font-size:12px}
 @keyframes bp{from{transform:translate(-50%,-100%) scale(.3)}to{transform:translate(-50%,-100%) scale(1)}}
 .float{position:fixed;z-index:40;font-family:Impact,Anton;font-style:italic;font-size:40px;color:var(--yel);text-shadow:3px 3px 0 #111;pointer-events:none;animation:fu 1.4s ease-out forwards;transform:translate(-50%,-50%)}
