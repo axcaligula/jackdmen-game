@@ -369,7 +369,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
  </defs>
 </svg>
 
-<script>window.BAR_SETS={desktop:["../bar/bar_base.glb","../bar/bar_bike.glb","../bar/bar_juke.glb","../bar/bar_props.glb"],mobile:["../bar/bar_phone.glb"]};</script>
+<script>/* big 3D files come from jsDelivr (fast mirror of this GitHub repo, pinned to a commit); GitHub Pages is the backup */
+window.JSD="https://cdn.jsdelivr.net/gh/axcaligula/jackdmen-game@6ac5a9df855610bb1ae2a98238bd3a326e73795e/";
+window.BAR_SETS={desktop:[JSD+"bar/bar_base.glb",JSD+"bar/bar_bike.glb",JSD+"bar/bar_juke.glb",JSD+"bar/bar_props.glb"],mobile:[JSD+"bar/bar_phone.glb"]};
+window.COP_URL=window.COP_URL||(JSD+"bar-cops/cop.glb");
+window.altUrl=u=>window.JSD&&u.indexOf(window.JSD)===0?(u.slice(window.JSD.length).indexOf("bar-cops/")===0?u.slice(window.JSD.length+9):"../"+u.slice(window.JSD.length)):null;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
@@ -792,7 +796,7 @@ function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({col
  for(let i=0;i<8;i++){const t=i/8*Math.PI*2;for(const y of [-.018,.018]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),st);s.position.set(Math.cos(t)*.064,y,Math.sin(t)*.064);g.add(s);}}
  g.traverse(x=>{if(x.isMesh)x.frustumCulled=false;});return g;}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
- new THREE.GLTFLoader().load(window.COP_URL||'cop.glb',gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}res(COP);},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{console.error(e);copStat='failed to load cop.glb';res(null);});});return copP;}
+ const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}res(COP);},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
 const COP_CUFF={s:1,y:-.02};
 const MODECLIP={walk:'walk',dance:'dance',kiss:'kiss',hold:'drink',pull:'idle',flex:'idle',cross:'idle',idle:'idle'};
 function makeCop(o){o=o||{};const root=new THREE.Group(),body=new THREE.Group();root.add(body);
@@ -926,7 +930,8 @@ function preloadBar(){if(barP)return barP;barStat='loading';barP=new Promise(res
  const done=b=>{res(b);if(b&&S.room===2&&mode==='game'&&R&&!R.glb&&!dooring&&!busy){const p=player.root.position.clone();loadRoom(2);player.root.position.copy(p);toast('THE BILLY CLUB','Your Blender bar just loaded',true);}};
  const got=BAR_FILES.map(()=>0),tot=BAR_FILES.map(()=>0);const upd=()=>{const T_=tot.reduce((a,b)=>a+b,0);if(T_){barPct=got.reduce((a,b)=>a+b,0)/T_;barStat='loading '+Math.round(barPct*100)+'%';}};
  const loader=new THREE.GLTFLoader();
- const one=(u,k)=>new Promise((ok,bad)=>{try{loader.load(u,gl=>ok(gl.scene),e=>{if(e){got[k]=e.loaded||0;tot[k]=e.total||tot[k];upd();}},err=>bad(err));}catch(e){bad(e);}});
+ const one1=(u,k)=>new Promise((ok,bad)=>{try{loader.load(u,gl=>ok(gl.scene),e=>{if(e){got[k]=e.loaded||0;tot[k]=e.total||tot[k];upd();}},err=>bad(err));}catch(e){bad(e);}});
+ const one=(u,k)=>one1(u,k).catch(err=>{const a=window.altUrl&&altUrl(u);if(!a)throw err;console.warn('mirror failed, trying GitHub Pages',u);return one1(a,k);});
  const finish=(scenes,label)=>{try{BAR=new THREE.Group();BAR.add(scenes[0]);prepBar();for(const sc of scenes.slice(1)){sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});BAR.add(sc);}barStyle(BAR);barStat='loaded ('+label+')';}catch(e){console.error(e);BAR=null;barStat='failed while setting up: '+(e&&e.message||e);}done(BAR);};
  const useInline=why=>(document.getElementById('barInline')?inlineBar():Promise.reject(new Error('could not load the bar files'))).then(sc=>finish([sc],'built-in version'+(why?', full files unavailable':''))).catch(e=>{console.error(e);barStat='failed: '+(e&&e.message||e);barP=null;done(null);});
  if(IS_MOBILE&&!BAR_SETS.mobile){useInline(false);return;}
