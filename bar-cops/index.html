@@ -63,7 +63,6 @@ h1.big{font-size:clamp(34px,7vw,64px);line-height:1.02;margin:10px 0;color:var(-
 .coin .shine::after{content:"";position:absolute;top:-30%;bottom:-30%;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);animation:glint 2.6s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes coinspin{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
 @keyframes glint{0%,55%{left:-60%}80%,100%{left:130%}}
-#load .coinwrap::before{content:"";position:absolute;left:10%;right:10%;bottom:-26px;height:14px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(6px)}
 #load .t{font-size:44px;margin-top:20px;text-shadow:4px 4px 0 #111}
 /* creator */
 #creator{padding:0;pointer-events:none;text-align:left}
@@ -247,7 +246,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 @media(max-width:640px){.wgrid{grid-template-columns:1fr}.wprev canvas{width:180px;height:236px;margin:auto}}
 #fade{position:fixed;inset:0;z-index:50;background:#0b0f2e;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center}
 #fade.on{display:flex}
-#fadeGuy{position:relative;width:0;height:0}#fadeGuy.guy{width:min(400px,80vw);height:min(400px,80vw,46vh);filter:drop-shadow(0 0 22px rgba(120,160,255,.5));margin-bottom:6px}
+#fadeGuy{position:relative;width:0;height:0}#fadeGuy.guy{width:min(400px,80vw);height:min(400px,80vw,46vh);margin-bottom:6px}
 #fadeGuy canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 #fade .lv{font-size:28px;color:#9fc0ff}
 #fade .nm{font-size:clamp(48px,11vw,110px);color:var(--yel);text-shadow:5px 5px 0 #111;transform:rotate(-3deg)}
@@ -1464,15 +1463,11 @@ function guySpin(host,isOn,onLap){let r=null;
  return guyGeo().then(geo=>{if(!isOn())return false;
   r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(460,460,false);r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.NoToneMapping;
   const scn=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,.05,5.1);
-  const gd=new THREE.DataTexture(new Uint8Array([90,90,90,255,175,175,175,255,255,255,255,255]),3,1,THREE.RGBAFormat);gd.minFilter=gd.magFilter=THREE.NearestFilter;gd.generateMipmaps=false;gd.needsUpdate=true;
-  const mat=new THREE.MeshToonMaterial({color:0xffffff,vertexColors:true,gradientMap:gd});
-  mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 hv=normalize(normalize(vec3(-0.35,0.55,0.75))+normalize(vViewPosition)); float sp=dot(normalize(normal),hv); gl_FragColor.rgb=mix(gl_FragColor.rgb,gl_FragColor.rgb*0.4+vec3(0.6),step(0.94,sp)); }\n#include <tonemapping_fragment>');};
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:0});
   const m=new THREE.Mesh(geo,mat);scn.add(m);
-  const om=new THREE.MeshBasicMaterial({color:0x07080f,side:THREE.BackSide});om.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*0.016;');};
-  m.add(new THREE.Mesh(geo,om));
-  scn.add(new THREE.AmbientLight(0xffffff,.62));const kl=new THREE.DirectionalLight(0xffffff,.62);kl.position.set(-2,3,4);scn.add(kl);
+  scn.add(new THREE.HemisphereLight(0xffffff,0x3a3a50,.75));const kl=new THREE.DirectionalLight(0xffffff,.9);kl.position.set(-2,3,4);scn.add(kl);const fl=new THREE.DirectionalLight(0xffffff,.35);fl.position.set(3,1,-2);scn.add(fl);
   host.appendChild(r.domElement);host.classList.add('c3d','guy');const t0=performance.now();let lapped=false;
-  const loop=()=>{if(!isOn()){mat.dispose();om.dispose();gd.dispose();r.dispose();r.forceContextLoss&&r.forceContextLoss();r.domElement.remove();host.classList.remove('c3d','guy');return;}
+  const loop=()=>{if(!isOn()){mat.dispose();r.dispose();r.forceContextLoss&&r.forceContextLoss();r.domElement.remove();host.classList.remove('c3d','guy');return;}
    const t=(performance.now()-t0)/1000;m.rotation.y=t*Math.PI*2/3.2;m.position.y=Math.sin(t*2.2)*.03;if(t>=3.2&&!lapped){lapped=true;onLap&&onLap();}r.render(scn,cam);requestAnimationFrame(loop);};loop();return true;
  }).catch(e=>{console.warn('loading cop',e);if(r){try{r.dispose();r.domElement.remove();}catch(_){}}host.classList.remove('c3d','guy');return false;});}
 async function guy3D(){if(guy3D.on)return;guy3D.on=1;let fin;coinDone=new Promise(res=>fin=res);setTimeout(()=>fin(),12000);
@@ -1499,7 +1494,7 @@ function setupCreator(){const b=S.body;
  chips($('#cFace'),[['none','Clean'],['stache','Mustache'],['beard','Beard'],['both','Full beard']],()=>b.face,v=>b.face=v);
  chips($('#cOut'),[['none','Shirtless'],['suspenders','Suspenders'],['tank','White tank']],()=>b.outfit,v=>b.outfit=v);
  buildCreatorScene();creatorPlayer();}
-$('#yes').onclick=async()=>{ac();SFX.coin();preloadBar();loadCop();show('load');guy3D();let k=0;const iv=setInterval(()=>{$('#dots').textContent='.'.repeat(1+k++%3);},350);
+$('#yes').onclick=async()=>{ac();SFX.coin();preloadBar();loadCop();show('load');coin3D();let k=0;const iv=setInterval(()=>{$('#dots').textContent='.'.repeat(1+k++%3);},350);
  await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),sleep(1500)]);await Promise.all([sleep(2400),coinDone]);await sleep(350);clearInterval(iv);
  const sv=loadSave();if(sv){show('cont');$('#contGo').onclick=()=>{S=migrate(Object.assign(fresh(),sv));S.room=2;startGame();};$('#contNew').onclick=()=>{S=fresh();toLinesScreen();};}
  else{toLinesScreen();}};
