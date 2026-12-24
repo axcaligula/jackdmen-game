@@ -1258,7 +1258,7 @@ const ICON_SND='<svg viewBox="0 0 36 36"><path d="M5 14h6l8-7v22l-8-7H5z" fill="
 const ICON_MUTE='<svg viewBox="0 0 36 36"><path d="M5 14h6l8-7v22l-8-7H5z" fill="#fff"/><path d="M24 13l9 10M33 13l-9 10" stroke="#ff4a4a" stroke-width="3.2" stroke-linecap="round"/></svg>';
 function setMute(m){MUTED=!!m;try{localStorage.setItem('jackd_mute',MUTED?'1':'0');}catch(_){}
  if(master)master.gain.value=MUTED?0:.55;if(Music.el)Music.el.muted=MUTED;
- const b=$('#bMute');b.innerHTML=MUTED?ICON_MUTE:ICON_SND;b.setAttribute('aria-label',MUTED?'Turn sound on':'Mute all sound');b.classList.toggle('dim',MUTED);}
+ const b=$('#bMute');b.innerHTML=MUTED?ICON_MUTE:ICON_SND;b.setAttribute('aria-label',MUTED?'Turn sound on':'Mute all sound');}
 setMute(MUTED);
 $('#bMute').onclick=()=>{setMute(!MUTED);if(!MUTED)SFX.click();};
 $('#bHand').onclick=()=>{if(target&&!busy)encounter(target);};
