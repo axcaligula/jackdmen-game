@@ -970,7 +970,7 @@ function barStyle(root){const hide=['Historical Painting in Wooden Frame','Bfx.P
  /* bar counter + stools pulled out from the shelves so Gus has room to stand behind it */
  {const mv=new Set(['Kitchen Counter 001','Bar Stool.001','Bar Stool.002'].map(san));root.traverse(o=>{if(mv.has(o.name)&&!o.userData.moved){o.position.x-=BAR_PULL;o.userData.moved=1;}});}
  /* hanging motorcycle: turned so its front points into the bar (side on to the camera), back against the wall */
- {const bk=root.getObjectByName(san('Royal enfield kx 1140 1937'));if(bk&&!bk.userData.turned){bk.userData.turned=1;root.updateMatrixWorld(true);bk.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2));bk.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(bk),ps=bk.parent?bk.parent.getWorldScale(new THREE.Vector3()).x:1;bk.position.x+=(3.917-B.max.x)/ps;bk.position.z+=(3.925-(B.min.z+B.max.z)/2)/ps;}}
+ {const bks=[];root.traverse(o=>{if(o.name===san('Royal enfield kx 1140 1937'))bks.push(o);});root.updateMatrixWorld(true);for(const bk of bks){if(bk.userData.turned||new THREE.Box3().setFromObject(bk).isEmpty())continue;bk.userData.turned=1;bk.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2));bk.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(bk),ps=bk.parent?bk.parent.getWorldScale(new THREE.Vector3()).x:1;bk.position.x+=(3.917-B.max.x)/ps;bk.position.z+=(3.925-(B.min.z+B.max.z)/2)/ps;bk.updateMatrixWorld(true);}}
  cutFrontNeon(root);
  const top=o=>{let p=o;while(p.parent&&p.parent!==root&&p.parent.parent&&p.parent.parent!==root&&!/^Scene$/.test(p.parent.name))p=p.parent;return p.name||o.name;};
  const cache=new Map();let kind='prop';
