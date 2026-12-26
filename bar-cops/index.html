@@ -1477,7 +1477,7 @@ function guySpin(host,isOn,onLap){let r=null;
   scn.add(new THREE.HemisphereLight(0xffffff,0x3a3a50,.75));const kl=new THREE.DirectionalLight(0xffffff,.9);kl.position.set(-2,3,4);scn.add(kl);const fl=new THREE.DirectionalLight(0xffffff,.35);fl.position.set(3,1,-2);scn.add(fl);
   host.appendChild(r.domElement);host.classList.add('c3d','guy');const t0=performance.now();let lapped=false;
   const loop=()=>{if(!isOn()){mat.dispose();r.dispose();r.forceContextLoss&&r.forceContextLoss();r.domElement.remove();host.classList.remove('c3d','guy');return;}
-   const t=(performance.now()-t0)/1000;m.rotation.y=t*Math.PI*2/3.2;m.position.y=Math.sin(t*2.2)*.03;if(t>=3.2&&!lapped){lapped=true;onLap&&onLap();}r.render(scn,cam);requestAnimationFrame(loop);};loop();return true;
+   const t=(performance.now()-t0)/1000;/* 3 quick turns the other way, a beat facing front, again */const cy=t%3.2,u=Math.min(1,cy/1.5),e=u<1?1-Math.pow(1-u,2.2):1;m.rotation.y=-e*Math.PI*6;m.position.y=Math.sin(t*2.2)*.03;if(t>=3.2&&!lapped){lapped=true;onLap&&onLap();}r.render(scn,cam);requestAnimationFrame(loop);};loop();return true;
  }).catch(e=>{console.warn('loading cop',e);if(r){try{r.dispose();r.domElement.remove();}catch(_){}}host.classList.remove('c3d','guy');return false;});}
 async function guy3D(){if(guy3D.on)return;guy3D.on=1;let fin;coinDone=new Promise(res=>fin=res);setTimeout(()=>fin(),12000);
  const host=$('#load .coinwrap'),on=()=>$('#load').classList.contains('on');
