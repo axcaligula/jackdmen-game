@@ -1052,7 +1052,7 @@ function snap(g,variant){
  else if(variant===1){snapCam.position.copy(pos).addScaledVector(fw,2.9*k).add(new THREE.Vector3(.4,1.25*k,0));snapCam.lookAt(pos.x,pos.y+1.15*k,pos.z);}
  else{snapCam.position.copy(pos).addScaledVector(fw,1.9*k).add(new THREE.Vector3(-.3,.9*k,0));snapCam.lookAt(pos.x,pos.y+1.5*k,pos.z);}
  /* hide anything between the camera and him (bar counter, stools, other guys) */
- const hid=[];try{for(const fy of [1.0,.8,.6,.4,.2]){const tgt=pos.clone().setY(pos.y+hy*fy),dir=tgt.clone().sub(snapCam.position),dist=dir.length();dir.normalize();const rc=new THREE.Raycaster(snapCam.position,dir,0,dist);rc.camera=snapCam;
+ const hid=[];try{for(const fy of [1.0,.9,.8,.7,.64,.58,.5,.4,.3,.2]){const tgt=pos.clone().setY(pos.y+hy*fy),dir=tgt.clone().sub(snapCam.position),dist=dir.length();dir.normalize();const rc=new THREE.Raycaster(snapCam.position,dir,0,dist);rc.camera=snapCam;
   for(let pass=0;pass<40;pass++){const hit=rc.intersectObjects(scene.children,true).find(x=>x.object.visible&&!x.object.isSprite&&!isIn(x.object,g.root));if(!hit)break;let o=hit.object;o.visible=false;hid.push(o);}}}catch(e){}
  snapR.render(scene,snapCam);const url=snapR.domElement.toDataURL('image/jpeg',.82);hid.forEach(o=>o.visible=true);
  g.mode=was;g.body.rotation.y=ry;ringP.visible=vis[0];ringT.visible=vis[1];if(player)player.root.visible=true;return url;}
