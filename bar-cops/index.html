@@ -377,6 +377,7 @@ window.BAR_SETS={desktop:[JSD+"bar/bar_base.glb",JSD+"bar/bar_bike.glb",JSD+"bar
 window.COP_URL=window.COP_URL||(JSD+"bar-cops/cop.glb");
 window.GUY_URL=window.GUY_URL||(JSD+"bar-cops/loadguy.glb");
 window.GUS_URL=window.GUS_URL||(JSD+"bar-cops/gus.glb");
+window.CHET_URL=window.CHET_URL||(JSD+"bar-cops/chet.glb");
 window.altUrl=u=>window.JSD&&u.indexOf(window.JSD)===0?(u.slice(window.JSD.length).indexOf("bar-cops/")===0?u.slice(window.JSD.length+9):"../"+u.slice(window.JSD.length)):null;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -495,7 +496,7 @@ const NPCS=[
   brush:['Order something or move.','Heard it before.','Next.'],pol:['GUS BEHIND THE BAR','GUS — LAST CALL','GUS — ON THE HOUSE']},
  {id:'chet',room:2,name:'Chet',title:'Gym rat',pos:[-0.6,-2.4],ry:.3,likes:['swagger','brawn'],dcAdj:0,prop:'mug',
   keys:['gym','pump','lift','protein','big','beach','chest','reps'],
-  look:{muscle:.9,weight:.2,skin:SKINS[0],hair:HAIRS[2],style:'flat',pants:'#2b3347'},
+  look:{model:'chet',drinkCycle:true,muscle:.9,weight:.2,skin:SKINS[0],hair:HAIRS[2],style:'flat',pants:'#2b3347'},
   amb:['Chest day, every day.','Bro. Bro. Look.','Micro brews only bro.','You lift? You should lift.','I\'m not flexing. This is just me.'],
   talk:[['Bro! You get it!','Wanna spot me sometime?','Isaiah\'s deep. Talk real with him.'],['Okay okay, respect.','Your lines hit like a protein shake.']],
   brush:['Nah bro.','Come back after leg day.','I\'m busy. Flexing.'],pol:['CHET — POST-WORKOUT','CHET — CHEST DAY','CHET — BIKINI BEACH SELFIE']},
@@ -801,7 +802,7 @@ function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({col
  for(let i=0;i<8;i++){const t=i/8*Math.PI*2;for(const y of [-.018,.018]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),st);s.position.set(Math.cos(t)*.064,y,Math.sin(t)*.064);g.add(s);}}
  g.traverse(x=>{if(x.isMesh)x.frustumCulled=false;});return g;}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
- const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}const xp=COP?loadXModel('gus',window.GUS_URL||'gus.glb'):Promise.resolve();Promise.race([xp,sleep(45000)]).then(()=>res(COP));},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
+ const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}const xp=COP?Promise.all([loadXModel('gus',window.GUS_URL||'gus.glb'),loadXModel('chet',window.CHET_URL||'chet.glb')]):Promise.resolve();Promise.race([xp,sleep(45000)]).then(()=>res(COP));},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
 /* guys with their own models (Meshy + Mixamo rig); everyone else is the cop */
 const XMODELS={};
 function loadXModel(id,u){return new Promise(res=>{const go=(url,again)=>new THREE.GLTFLoader().load(url,gl=>{try{XMODELS[id]=prepCop(gl);}catch(e){console.warn('model '+id,e);}res();},undefined,e=>{const a=again&&window.altUrl&&altUrl(url);if(a){go(a,false);return;}console.warn('model '+id+' failed',e);res();});go(u,true);});}
@@ -815,8 +816,12 @@ function makeCop(o){o=o||{};const MD=(o.model&&XMODELS[o.model])||COP;const root
  const meshes=[];m.traverse(x=>{if(x.isMesh)meshes.push(x);});
  const cf=MD!==COP?{}:{tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots,gloves:!!o.gloves};if(cf.tank||cf.jacket||cf.boots||cf.gloves)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
  if(o.cuffs){m.updateMatrixWorld(true);for(const side of ['Left','Right']){const hb=m.getObjectByName('mixamorig'+side+'Hand');if(!hb)continue;const v=new THREE.Vector3();hb.getWorldScale(v);const s=(1/(v.x||1))*COP_CUFF.s;const c=makeCuff();c.scale.setScalar(s);c.position.set(0,COP_CUFF.y/(v.x||1),0);hb.add(c);}}
- return {cop:true,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
-function animCop(g,dt,instant){let want=MODECLIP[g.mode]||'idle';if(!g.acts[want])want='idle';
+ return {cop:true,cycle:!!(o.drinkCycle&&MD!==COP),cyT:Math.random()*6,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
+function animCop(g,dt,instant){let want=MODECLIP[g.mode]||'idle';
+ /* guys like Chet stand idle, then take a drink with a beer in his hand, then back to idle */
+ if(g.cycle&&g.mode==='hold'){g.cyT+=instant?0:dt;const D=g.acts.drink?g.acts.drink.getClip().duration:8,I=7;want=(g.cyT%(I+D))<I?'idle':'drink';}
+ if(!g.acts[want])want='idle';
+ if(g.cycle){const wantMug=want==='drink';if(wantMug&&!g.mug){g.mug=BEER.attach(g);}else if(!wantMug&&g.mug){if(g.mug.parent)g.mug.parent.remove(g.mug);g.mug=null;}}
  if(want!==g.cur_){const nA=g.acts[want],oA=g.cur_?g.acts[g.cur_]:null;
   if(nA){nA.reset();nA.enabled=true;nA.setEffectiveTimeScale(want==='walk'?1.6:1);nA.setEffectiveWeight(1);
    if(g.first&&!instant){nA.time=Math.random()*nA.getClip().duration;}nA.play();
