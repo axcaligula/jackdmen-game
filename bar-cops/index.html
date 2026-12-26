@@ -382,7 +382,7 @@ window.GUS_URL=window.GUS_URL||at(W,"bar-cops/gus.glb");
 window.CHET_URL=window.CHET_URL||at(W,"bar-cops/chet.glb");
 window.BUCK_URL=window.BUCK_URL||at(W,"bar-cops/buck.glb");
 window.MAIN_URL=window.MAIN_URL||at("b2464f34d5e13e56d5a51eb4c4dd4dfe1af85151","bar-cops/main.glb");
-window.ISAIAH_URL=window.ISAIAH_URL||at("c230adc3a552d8a13cf1376ed7df2ce106489631","bar-cops/isaiah.glb");})();
+window.ISAIAH_URL=window.ISAIAH_URL||at("99dac7cb10103653e2875f28f638240210bdfcee","bar-cops/isaiah.glb");})();
 window.altUrl=u=>{const m=/jackdmen-game@[0-9a-f]+\/(.*)$/.exec(u||"");if(!m)return null;return m[1].indexOf("bar-cops/")===0?m[1].slice(9):"../"+m[1];};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -1344,7 +1344,7 @@ function step(dt){
  target=null;let best=1e9;
  for(const n of npcs){const g=n.g,dx=p.x-g.root.position.x,dz=p.z-g.root.position.z,d=Math.hypot(dx,dz);
   if(d<(n.def.range||2.7)&&d<best){best=d;target=n;}
-  const want=n.turnTo!=null?n.turnTo:(d<5?faceTo(g,p.x,p.z):n.ry);g.root.rotation.y=angLerp(g.root.rotation.y,want,1-Math.exp(-dt*(n.turnTo!=null?8:2)));
+  const want=n.turnTo!=null?n.turnTo:n.ry; /* they only turn to you when you talk to them */g.root.rotation.y=angLerp(g.root.rotation.y,want,1-Math.exp(-dt*(n.turnTo!=null?8:2)));
   animGuy(g,dt,T);}
  for(const s of sils)animGuy(s.g,dt,T);
  if(busy)target=null;
