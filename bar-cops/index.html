@@ -1477,7 +1477,7 @@ function guySpin(host,isOn,onLap){let r=null;
   scn.add(new THREE.HemisphereLight(0xffffff,0x3a3a50,.75));const kl=new THREE.DirectionalLight(0xffffff,.9);kl.position.set(-2,3,4);scn.add(kl);const fl=new THREE.DirectionalLight(0xffffff,.35);fl.position.set(3,1,-2);scn.add(fl);
   host.appendChild(r.domElement);host.classList.add('c3d','guy');const t0=performance.now();let lapped=false;
   const loop=()=>{if(!isOn()){mat.dispose();r.dispose();r.forceContextLoss&&r.forceContextLoss();r.domElement.remove();host.classList.remove('c3d','guy');return;}
-   const t=(performance.now()-t0)/1000;/* 3 quick turns the other way, a beat facing front, again */const cy=t%3.2,u=Math.min(1,cy/1.5),e=u<1?1-Math.pow(1-u,2.2):1;m.rotation.y=-e*Math.PI*6;m.position.y=Math.sin(t*2.2)*.03;if(t>=3.2&&!lapped){lapped=true;onLap&&onLap();}r.render(scn,cam);requestAnimationFrame(loop);};loop();return true;
+   const t=(performance.now()-t0)/1000;/* 3 quick turns the other way, a beat facing front, again */const cy=t%4.6,u=Math.min(1,cy/3.6),e=u<1?1-Math.pow(1-u,2.2):1;m.rotation.y=-e*Math.PI*6;m.position.y=Math.sin(t*2.2)*.03;if(t>=3.2&&!lapped){lapped=true;onLap&&onLap();}r.render(scn,cam);requestAnimationFrame(loop);};loop();return true;
  }).catch(e=>{console.warn('loading cop',e);if(r){try{r.dispose();r.domElement.remove();}catch(_){}}host.classList.remove('c3d','guy');return false;});}
 async function guy3D(){if(guy3D.on)return;guy3D.on=1;let fin;coinDone=new Promise(res=>fin=res);setTimeout(()=>fin(),12000);
  const host=$('#load .coinwrap'),on=()=>$('#load').classList.contains('on');
@@ -1517,7 +1517,7 @@ async function startGame(){S.room=2;loadCop();if(cg){scene.remove(cg.root);cg=nu
  if(S.room===2&&!BAR&&barP){show(null);$('#fadeLv').textContent='Loading the Billy Club…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');fadeGuy();await Promise.race([barP,sleep(90000)]);}
  if(copP&&!copP0Done){show(null);$('#fadeLv').textContent='Loading the boys…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');fadeGuy();await Promise.race([copP,sleep(60000)]);}mode='game';show(null);$('#hud').classList.add('on');setCash(S.cash);
  player=null;loadRoom(S.room);updPortrait();save();Music.start();
- $('#fadeLv').textContent='Level 1';$('#fadeNm').textContent=ROOMS[S.room].name;$('#fade').classList.add('on');fadeGuy();setTimeout(()=>$('#fade').classList.remove('on'),1600);
+ $('#fadeLv').textContent='Level 1';$('#fadeNm').textContent=ROOMS[S.room].name;$('#fade').classList.add('on');fadeGuy();setTimeout(()=>$('#fade').classList.remove('on'),3900);
  setTimeout(()=>toast('NEW QUEST',ROOMS[S.room].quests[qd().findIndex(x=>!x)>=0?qd().findIndex(x=>!x):0].t),1800);}
 })();
 </script>
