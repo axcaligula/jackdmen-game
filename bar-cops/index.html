@@ -1034,8 +1034,10 @@ function loadRoom(i){
  R.unlocked=!R.door||doneCount()>=2||!!S.cheat; setDoor();
  camera.position.set(R.start[0],4,R.start[1]+6);
  $('#roomname').textContent=ROOMS[i].name;$('#lvl').textContent='Level 1';
- refreshQuest();
+ refreshQuest();setTimeout(refreshPols,1500);
 }
+/* retake old Polaroids of the guys with new models (the first ones came out cropped/blocked by the bar) */
+function refreshPols(){let ch=false;try{for(const n of npcs){if(!n.g.tagUp)continue;for(let i=0;i<3;i++){const k=n.def.id+'_'+i,e=S.album&&S.album[k];if(e&&(e.v||0)<2){e.img=snap(n.g,POSE[i%3]);e.v=2;ch=true;}}}}catch(e){console.warn(e);}if(ch)save();}
 function setDoor(){if(!R||!R.door)return;const d=R.door;d.panel.visible=!R.unlocked;d.glow.visible=R.unlocked;d.lamp.material.color.set(R.unlocked?0x3dff5a:0xff2a2a);}
 
 /* ================= SNAPSHOTS ================= */
@@ -1131,7 +1133,7 @@ async function encounter(n){
    if(ok){res='talk';SFX.quest();S.talks[d.id]=1;rs().talks++;
     for(const l of d.talk[0])await dlgSay(d.name,l);
     dlgClose();
-    for(let i=0;i<d.pol.length;i++){const k=d.id+'_'+i;if(!S.album[k]){S.album[k]={img:snap(n.g,POSE[i%3]),cap:d.pol[i],name:d.name};rs().pols++;}}
+    for(let i=0;i<d.pol.length;i++){const k=d.id+'_'+i;if(!S.album[k]){S.album[k]={img:snap(n.g,POSE[i%3]),cap:d.pol[i],name:d.name,v:2};rs().pols++;}}
     n.g.mode='pull';await sleep(500);SFX.shutter();setTimeout(()=>SFX.shutter(),180);setTimeout(()=>SFX.shutter(),360);
     flyPols(n.g,d.pol.map((c,i)=>({img:S.album[d.id+'_'+i].img,cap:c})));
     await sleep(3000);n.g.mode=prevMode==='dance'?'idle':prevMode;
@@ -1153,7 +1155,7 @@ async function encounterFlow(n){
  const prevMode=n.g.mode;if(prevMode==='dance')n.g.mode='idle';
  clearBubOf(n.g);clearBubOf(player);$('#bubs').classList.add('hush');
  const room=S.room+1;let res='again';const say=async(pic,lines)=>{for(let k=0;k<lines.length;k++){if(DLG.exit)return;dlgPic(d,Array.isArray(pic)?pic[Math.min(k,pic.length-1)]:pic);await dlgSay(d.name,lines[k]);}};
- const give=async(idx)=>{dlgClose();const got=[];for(const i of idx){const k=d.id+'_'+i;if(!S.album[k]){S.album[k]={img:snap(n.g,POSE[i%3]),cap:d.pol[i],name:d.name};rs().pols++;}got.push({img:S.album[k].img,cap:d.pol[i]});}
+ const give=async(idx)=>{dlgClose();const got=[];for(const i of idx){const k=d.id+'_'+i;if(!S.album[k]){S.album[k]={img:snap(n.g,POSE[i%3]),cap:d.pol[i],name:d.name,v:2};rs().pols++;}got.push({img:S.album[k].img,cap:d.pol[i]});}
   n.g.mode='pull';await sleep(450);SFX.shutter();if(idx.length>1){setTimeout(()=>SFX.shutter(),180);setTimeout(()=>SFX.shutter(),360);}flyPols(n.g,got);await sleep(2600);n.g.mode='idle';earn(10*room*idx.length,n.g);await sleep(400);};
  try{
   if(n.cd>T){await say(FL.ignore.pic,FL.ignore.lines);res='brush';}
