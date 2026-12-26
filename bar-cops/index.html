@@ -959,6 +959,8 @@ function preloadBar(){if(barP)return barP;barStat='loading';barP=new Promise(res
 function barStyle(root){const hide=['Historical Painting in Wooden Frame','Bfx.Painting.img.002','wall stencil','stencil 2'].map(san);
  const felt=new Set(['table to fabric','Linen ']),STRUCT=['back wall','longwall','longwall 2','shortwall','ceiling','Cube','floor'].map(san),JUKEPINK=new Set(['Material.011','Material.020','Musik tietel','lichtleiste']);
  root.traverse(o=>{if(hide.includes(o.name))o.visible=false;});
+ /* bar counter + stools pulled out from the shelves so Gus has room to stand behind it */
+ {const mv=new Set(['Kitchen Counter 001','Bar Stool.001','Bar Stool.002'].map(san));root.traverse(o=>{if(mv.has(o.name)&&!o.userData.moved){o.position.x-=BAR_PULL;o.userData.moved=1;}});}
  cutFrontNeon(root);
  const top=o=>{let p=o;while(p.parent&&p.parent!==root&&p.parent.parent&&p.parent.parent!==root&&!/^Scene$/.test(p.parent.name))p=p.parent;return p.name||o.name;};
  const cache=new Map();let kind='prop';
@@ -993,6 +995,7 @@ function neonFrame(g,W,D,y,inset,color){const mat=new THREE.MeshBasicMaterial({c
 function doorMarker(g,x,z,label){const d=new THREE.Group();d.position.set(x,0,z);const glow=mesh(new THREE.PlaneGeometry(1.0,2.2),new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.5}),0,1.1,.04,false);glow.visible=false;d.add(glow);
  const lamp=mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0xff2a2a}),0,2.45,.1,false);d.add(lamp);const sp=sprite(label,'#f5c518',2);sp.position.set(0,2.85,.15);d.add(sp);g.add(d);
  return {grp:d,panel:new THREE.Object3D(),glow,lamp,x,z:z+.3};}
+const BAR_PULL=.5; // how far the counter comes out from the shelves (Blender units)
 const BK=1.2; // Blender room scale so it fits the game's guys (~2.1 m tall)
 function buildGlbBar(){const k=BK,g=new THREE.Group();BAR.scale.setScalar(k);BAR.position.y=-0.05*k;g.add(BAR);if(!barEnv)makeEnv();
  addLight(g,0xff1a1a,.7,9*k,0,3.2*k,0.5*k);addLight(g,0x3a4fff,.45,11*k,0,3*k,0);
@@ -1000,9 +1003,9 @@ function buildGlbBar(){const k=BK,g=new THREE.Group();BAR.scale.setScalar(k);BAR
  const dr=doorMarker(g,1.95*k,-5.84*k,'THE TUNNEL →');
  const C=(x,z,r)=>({x:x*k,z:z*k,r:r*k}),Bx=(x0,x1,z0,z1)=>({x0:x0*k,x1:x1*k,z0:z0*k,z1:z1*k}),N=(x,z,y,ry)=>[x*k,z*k,y*k,ry];
  return {g,glb:true,W:8*k,D:12*k,col:[C(-2.48,-4.92,2.02)],
-  boxes:[Bx(2.01,2.95,-4.25,-0.96),Bx(1.81,2.29,-3.61,-1.42),Bx(-2.79,-1.32,-.55,2.05),Bx(2.81,4.02,-5.44,-3.38),Bx(3.44,3.85,-5.8,-5.37),Bx(3.18,3.92,.57,1.33),Bx(3.24,4.23,1.95,2.85),Bx(2.83,3.85,4.81,5.83),Bx(-3.93,-3.0,3.39,4.17),Bx(-4.04,-3.44,4.25,4.85),Bx(-.06,.54,-5.95,-5.35),Bx(1.34,1.93,5.12,5.71),Bx(.64,1.24,-5.92,-5.32)],
+  boxes:[Bx(2.01-BAR_PULL,2.95-BAR_PULL,-4.25,-0.96),Bx(1.81-BAR_PULL,2.29-BAR_PULL,-3.61,-1.42),Bx(-2.79,-1.32,-.55,2.05),Bx(2.81,4.02,-5.44,-3.38),Bx(3.44,3.85,-5.8,-5.37),Bx(3.18,3.92,.57,1.33),Bx(3.24,4.23,1.95,2.85),Bx(2.83,3.85,4.81,5.83),Bx(-3.93,-3.0,3.39,4.17),Bx(-4.04,-3.44,4.25,4.85),Bx(-.06,.54,-5.95,-5.35),Bx(1.34,1.93,5.12,5.71),Bx(.64,1.24,-5.92,-5.32)],
   door:dr,bg:0x05060f,fog:[0x05060f,14*k,36*k],hemi:[0x6a58b0,0x0a0308,.16],sun:[0xffd0e0,.28],glowSrc,start:[0.69*k,4.75*k],stage:{x:-2.48*k,z:-4.92*k},env:barEnv,camMaxY:3.0*k+.3,
-  npcPos:{sheriff:N(0.2,-1.6,0,0),buck:N(-1.92,-3.74,.32,.45),gus:N(3.53,-3.08,0,-1.57),chet:N(-2.24,3.03,0,Math.PI),isaiah:N(2.44,-0.33,0,-1.57)}};}
+  npcPos:{sheriff:N(0.2,-1.6,0,0),buck:N(-1.92,-3.74,.32,.45),gus:N(3.53-BAR_PULL*.9,-3.08,0,-1.57),chet:N(-2.24,3.03,0,Math.PI),isaiah:N(2.44,-0.33,0,-1.57)}};}
 const SIL_LINES=['Door\'s open.','...','Lost?','Keep walking, cowboy.','Took a wrong turn?','Mm.','Boots off in here.'];
 
 const BUILD_BAR_OLD=BUILD[2];BUILD[2]=()=>BAR?buildGlbBar():BUILD_BAR_OLD();
@@ -1172,7 +1175,7 @@ async function encounterFlow(n){
 }
 
 /* ===== BEER: grab one at the bar, Enter to drink, or take it to Buck ===== */
-const BEER={has:false,drinkT:0,mug:null,tap:{x:2.15,z:-2.2},onBar:null,
+const BEER={has:false,drinkT:0,mug:null,tap:{x:2.15-BAR_PULL*1.2,z:-2.2},onBar:null,
  make(){const g=new THREE.Group(),gm=new THREE.MeshToonMaterial({color:0xffb21a,emissive:0x7a3a00,emissiveIntensity:.5,gradientMap:GRAD}),fm=new THREE.MeshToonMaterial({color:0xfffaf0,gradientMap:GRAD});
   const glass=new THREE.Mesh(new THREE.CylinderGeometry(.07,.062,.19,14),gm),foam=new THREE.Mesh(new THREE.CylinderGeometry(.074,.074,.05,14),fm),hd=new THREE.Mesh(new THREE.TorusGeometry(.045,.013,6,12,Math.PI),gm);
   foam.position.y=.115;hd.position.x=.068;hd.rotation.z=-Math.PI/2;g.add(glass,foam,hd);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;}});return g;},
@@ -1398,7 +1401,7 @@ void main(){vec4 col=texture2D(tColor,vUv);float dc=lin(texture2D(tDepth,vUv).x)
   if(GLOW.on&&GLOW.k>.02){try{this.mat.uniforms.tGlow.value=GLOW.run(this.rt.texture,this.quad,this.qs,this.qc,this.rt.width,this.rt.height);this.mat.uniforms.glow.value=1.0*GLOW.k;}catch(e){console.error(e);GLOW.on=false;this.mat.uniforms.glow.value=0;}}else this.mat.uniforms.glow.value=0;
   renderer.setRenderTarget(null);renderer.render(this.qs,this.qc);}catch(e){console.error(e);this.on=false;renderer.setRenderTarget(null);scene.overrideMaterial=null;renderer.render(scene,camera);}}
 };
-window.JDBG={POST,scene,camera,renderer,get npcs(){return npcs},get player(){return player},get COP(){return COP}};
+window.JDBG={POST,scene,camera,renderer,snap,get npcs(){return npcs},get player(){return player},get COP(){return COP}};
 /* creator scene */
 let cg=null;
 function buildCreatorScene(){world.remove(...world.children);const g=new THREE.Group();
