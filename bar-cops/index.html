@@ -546,12 +546,12 @@ const CHET_FLOW={
   {pic:'intrigued',ask:'What\'s your split?',right:'Push, pull, legs. Monday through Friday.',wrong:['Is that an app?','I\'m too cute to care about all of that...'],
    missPic:'nothanks',miss:['Weak.','Not looking for laughs.','Sorry, I thought you were serious.'],winPic:'thumbs',win:['Peak optimization, bro!']},
   {pic:'main',ask:'Nice! How do you cook your steaks?',right:'Medium rare, like \'em juicy.',wrong:['Hello? I\'m a vegetarian?!','I don\'t cook, I eat out.'],
-   missPic:'angry',miss:['Hey bro, I had a long day.','Sorry bro.','Lame.'],winPic:'showoff',win:['Bro! You get it!','Wanna spot me sometime?','Feel em, smell em, lick em.'],
-   reward:1,after:{pic:'main',lines:['Isaiah melts for a cowboy hat. Or tell him you\'re honest.']}},
+   missPic:'angry',miss:['Hey bro, I had a long day.','Sorry bro.','Lame.'],winPic:['inlove','showoff'],win:['Bro! You get it!','Wanna spot me sometime?','Feel em, smell em, lick em.'],
+   reward:1,after:{pic:'showoff',lines:['Isaiah melts for a cowboy hat. Or tell him you\'re honest.']}},
   {gear:'gloves',pic:'main',ask:'You\'re like JACK\'D.',right:'Got to look good to feel good.',wrong:['You\'re so superficial.','It\'s a marathon not a race.'],
    missPic:'turnedon',miss:['You\'re OK with me bro.','Let me know if anyone\'s bothering you.','Let me train you sometime.'],winPic:'main',win:['I usually charge for these.'],reward:'all'}],
  returnSome:{pic:'turnedon',lines:['Want to smell my jock strap?','You into bear hugs?','You got a hot body man.']},
- returnAll:{pic:'inlove',lines:['You\'re like a Greek god.','I want to get bigger for you.','Smell my post gym pit bro.']},
+ returnAll:{pic:'showoff',lines:['You\'re like a Greek god.','I want to get bigger for you.','Smell my post gym pit bro.']},
  ignore:{pic:'ignoring',lines:['I need to burp.','BURP.','Hey man, don\'t block the guys from seeing me.']},
  ignoreT:30};
 {const c=NPCS.find(n=>n.id==='chet');if(c){c.flow=CHET_FLOW;c.pics=Object.fromEntries(CHET_PICS.map(k=>[k,(window.CHET_PICS_URL||{})[k]||('chet/'+k+'.webp')]));
@@ -747,7 +747,7 @@ function animGuy(g,dt,t,instant){
 
 
 /* ================= THE COP (cop.glb, rigged in Mixamo) ================= */
-let COP=null,copP=null,copStat='not started';
+let COP=null,copP=null,copStat='not started',copP0Done=false;
 const CEL=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=max(gl_FragColor.rgb-totalEmissiveRadiance,vec3(0.0))/cb; float lm=max(max(lt.r,lt.g),lt.b); vec3 hue=lt/max(lm,1e-4); hue=hue/max(max(hue.r,hue.g),max(hue.b,1e-4)); vec3 col; if(lm<0.35){col=cb*mix(hue,vec3(0.45,0.35,1.0),0.6)*0.28;} else if(lm<1.1){col=cb*mix(hue,vec3(1.0),0.15)*0.82;} else {col=cb*mix(hue,vec3(1.0),0.3)*1.05;} gl_FragColor.rgb=col+totalEmissiveRadiance; }\n#include <tonemapping_fragment>');};
 const CEL_RIM=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <tonemapping_fragment>','{ vec3 cb=max(diffuseColor.rgb,vec3(0.03)); vec3 lt=max(gl_FragColor.rgb-totalEmissiveRadiance,vec3(0.0))/cb; float lm=max(max(lt.r,lt.g),lt.b); vec3 hue=lt/max(lm,1e-4); hue=hue/max(max(hue.r,hue.g),max(hue.b,1e-4)); vec3 col; if(lm<0.35){col=cb*mix(hue,vec3(0.45,0.35,1.0),0.6)*0.28;} else if(lm<1.1){col=cb*mix(hue,vec3(1.0),0.15)*0.82;} else {col=cb*mix(hue,vec3(1.0),0.3)*1.05;} gl_FragColor.rgb=col+totalEmissiveRadiance; } { float rim=1.0-abs(dot(normalize(normal),normalize(vViewPosition))); gl_FragColor.rgb+=step(0.6,rim)*vec3(0.2,0.95,1.0)*0.6; }\n#include <tonemapping_fragment>');};
 const FLAT=(sh,b)=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 texelColor=texture2D(map,vUv,'+b+'); texelColor=mapTexelToLinear(texelColor); diffuseColor*=texelColor;\n#endif');};
@@ -802,7 +802,7 @@ function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({col
  for(let i=0;i<8;i++){const t=i/8*Math.PI*2;for(const y of [-.018,.018]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),st);s.position.set(Math.cos(t)*.064,y,Math.sin(t)*.064);g.add(s);}}
  g.traverse(x=>{if(x.isMesh)x.frustumCulled=false;});return g;}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
- const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}const xp=COP?Promise.all([loadXModel('gus',window.GUS_URL||'gus.glb'),loadXModel('chet',window.CHET_URL||'chet.glb')]):Promise.resolve();Promise.race([xp,sleep(45000)]).then(()=>res(COP));},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
+ const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}copP0Done=false;const xp=COP?Promise.all([loadXModel('gus',window.GUS_URL||'gus.glb'),loadXModel('chet',window.CHET_URL||'chet.glb')]):Promise.resolve();Promise.race([xp,sleep(45000)]).then(()=>{copP0Done=true;res(COP);});},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
 /* guys with their own models (Meshy + Mixamo rig); everyone else is the cop */
 const XMODELS={};
 function loadXModel(id,u){return new Promise(res=>{const go=(url,again)=>new THREE.GLTFLoader().load(url,gl=>{try{XMODELS[id]=prepCop(gl);}catch(e){console.warn('model '+id,e);}res();},undefined,e=>{const a=again&&window.altUrl&&altUrl(url);if(a){go(a,false);return;}console.warn('model '+id+' failed',e);res();});go(u,true);});}
@@ -816,12 +816,12 @@ function makeCop(o){o=o||{};const MD=(o.model&&XMODELS[o.model])||COP;const root
  const meshes=[];m.traverse(x=>{if(x.isMesh)meshes.push(x);});
  const cf=MD!==COP?{}:{tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots,gloves:!!o.gloves};if(cf.tank||cf.jacket||cf.boots||cf.gloves)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
  if(o.cuffs){m.updateMatrixWorld(true);for(const side of ['Left','Right']){const hb=m.getObjectByName('mixamorig'+side+'Hand');if(!hb)continue;const v=new THREE.Vector3();hb.getWorldScale(v);const s=(1/(v.x||1))*COP_CUFF.s;const c=makeCuff();c.scale.setScalar(s);c.position.set(0,COP_CUFF.y/(v.x||1),0);hb.add(c);}}
- return {cop:true,cycle:!!(o.drinkCycle&&MD!==COP),cyT:Math.random()*6,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
+ return {cop:true,tagUp:MD!==COP?.3:0,cycle:!!(o.drinkCycle&&MD!==COP),cyT:Math.random()*6,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
 function animCop(g,dt,instant){let want=MODECLIP[g.mode]||'idle';
  /* guys like Chet stand idle, then take a drink with a beer in his hand, then back to idle */
  if(g.cycle&&g.mode==='hold'){g.cyT+=instant?0:dt;const D=g.acts.drink?g.acts.drink.getClip().duration:8,I=7;want=(g.cyT%(I+D))<I?'idle':'drink';}
  if(!g.acts[want])want='idle';
- if(g.cycle){const wantMug=want==='drink';if(wantMug&&!g.mug){g.mug=BEER.attach(g);}else if(!wantMug&&g.mug){if(g.mug.parent)g.mug.parent.remove(g.mug);g.mug=null;}}
+ if(g.cycle){const wantMug=want==='drink';if(wantMug&&!g.mug){g.mug=BEER.attach(g);g.mug.rotateY(Math.PI);}else if(!wantMug&&g.mug){if(g.mug.parent)g.mug.parent.remove(g.mug);g.mug=null;}}
  if(want!==g.cur_){const nA=g.acts[want],oA=g.cur_?g.acts[g.cur_]:null;
   if(nA){nA.reset();nA.enabled=true;nA.setEffectiveTimeScale(want==='walk'?1.6:1);nA.setEffectiveWeight(1);
    if(g.first&&!instant){nA.time=Math.random()*nA.getClip().duration;}nA.play();
@@ -1050,7 +1050,7 @@ function updPortrait(){if(!player)return;$('#portrait').src=snap(player,0);}
 /* ================= BUBBLES ================= */
 const bubs=new Map();const V=new THREE.Vector3();
 function say(g,text,ms=2600,cls=''){let b=bubs.get(g);if(b)b.el.remove();const el=document.createElement('div');el.className='bub '+cls;el.textContent=text;$('#bubs').appendChild(el);b={el,until:performance.now()+ms,g};bubs.set(g,b);posBub(b);}
-function posBub(b){V.copy(b.g.root.position);V.y+=2.25*b.g.h+(b.g.root.position.y);V.project(camera);const vis=V.z<1&&Math.abs(V.x)<1.2&&Math.abs(V.y)<1.2;b.el.style.display=vis?'':'none';b.el.style.left=((V.x+1)/2*innerWidth)+'px';b.el.style.top=((-V.y+1)/2*innerHeight)+'px';}
+function posBub(b){V.copy(b.g.root.position);V.y+=2.25*b.g.h+(b.g.root.position.y)+(b.g.tagUp||0);V.project(camera);const vis=V.z<1&&Math.abs(V.x)<1.2&&Math.abs(V.y)<1.2;b.el.style.display=vis?'':'none';b.el.style.left=((V.x+1)/2*innerWidth)+'px';b.el.style.top=((-V.y+1)/2*innerHeight)+'px';}
 function updBubs(){const t=performance.now();for(const [g,b] of bubs){if(t>b.until){b.el.remove();bubs.delete(g);continue;}posBub(b);}}
 function clearBubs(){for(const b of bubs.values())b.el.remove();bubs.clear();}
 let tagEl=null;
@@ -1142,7 +1142,7 @@ async function encounterFlow(n){
  n.turnTo=faceTo(n.g,player.root.position.x,player.root.position.z);player.root.rotation.y=faceTo(player,n.g.root.position.x,n.g.root.position.z);
  const prevMode=n.g.mode;if(prevMode==='dance')n.g.mode='idle';
  clearBubOf(n.g);clearBubOf(player);$('#bubs').classList.add('hush');
- const room=S.room+1;let res='again';const say=async(pic,lines)=>{for(const l of lines){if(DLG.exit)return;dlgPic(d,pic);await dlgSay(d.name,l);}};
+ const room=S.room+1;let res='again';const say=async(pic,lines)=>{for(let k=0;k<lines.length;k++){if(DLG.exit)return;dlgPic(d,Array.isArray(pic)?pic[Math.min(k,pic.length-1)]:pic);await dlgSay(d.name,lines[k]);}};
  const give=async(idx)=>{dlgClose();const got=[];for(const i of idx){const k=d.id+'_'+i;if(!S.album[k]){S.album[k]={img:snap(n.g,POSE[i%3]),cap:d.pol[i],name:d.name};rs().pols++;}got.push({img:S.album[k].img,cap:d.pol[i]});}
   n.g.mode='pull';await sleep(450);SFX.shutter();if(idx.length>1){setTimeout(()=>SFX.shutter(),180);setTimeout(()=>SFX.shutter(),360);}flyPols(n.g,got);await sleep(2600);n.g.mode='idle';earn(10*room*idx.length,n.g);await sleep(400);};
  try{
@@ -1190,7 +1190,7 @@ function updAct(p){let A=[],L=[];
   if(atTap){A.push('beer');L.push('Grab a beer');}
   else if(target){A.push('talk');L.push((target.def.beer&&BEER.has?'Give beer to ':'Talk to ')+target.def.name);}
   if(BEER.has){A.push('drink');L.push('Drink');}}
- $('#bBeer').hidden=!(A.includes('beer')||A.includes('drink'));const key=A.join()+L.join();if(key!==updAct.k){updAct.k=key;act.cur=A;$('#act').classList.toggle('on',A.length>0);
+ $('#bBeer').hidden=!(A.includes('beer')||A.includes('drink'));const key=A.join()+L.join();if(key!==updAct.k){updAct.k=key;act.cur=A;$('#act').classList.toggle('on',A.length>0&&!IS_MOBILE);
   $('#actA').style.display=A[0]?'':'none';$('#actB').style.display=A[1]?'':'none';
   if(A[0])$('#actA').innerHTML='<i>ENTER</i>'+esc(L[0]);if(A[1])$('#actB').innerHTML=esc(L[1]);}}
 const POSE=[1,2,0];
@@ -1345,7 +1345,7 @@ function step(dt){
  updBubs();
 }
 async function goRoom(i){dooring=true;SFX.door();clearBubs();if(tagEl){tagEl.remove();tagEl=null;}
- $('#fadeLv').textContent='Level '+(i+1);$('#fadeNm').textContent=ROOMS[i].name;$('#fade').classList.add('on');await sleep(400);
+ $('#fadeLv').textContent='Level '+(i+1);$('#fadeNm').textContent=ROOMS[i].name;$('#fade').classList.add('on');fadeGuy();await sleep(400);
  if(i===2&&!BAR&&barP){$('#fadeLv').textContent='Loading the Billy Club…';const iv=setInterval(()=>{$('#fadeLv').textContent='Loading the Billy Club… '+Math.round(barPct*100)+'%';},300);await Promise.race([barP,sleep(90000)]);clearInterval(iv);}
  S.room=i;S.maxRoom=Math.max(S.maxRoom||0,i);loadRoom(i);save();updPortrait();await sleep(1500);$('#fade').classList.remove('on');dooring=false;
  setTimeout(()=>toast('NEW LINES UNLOCKED',i===1?'You can now rewrite line 2 (tap 3)':'All 3 lines are open now (tap 3)',true),3400);}
@@ -1515,9 +1515,9 @@ $('#toLines').onclick=()=>{S.name=($('#cName').value.trim()||'Butch').slice(0,16
 $('#start').onclick=()=>{['L1','L2','L3'].forEach((id,i)=>S.lines[i]=$('#'+id).value.trim()||S.lines[i]);S.cash=40;S.room=2;S.maxRoom=2;S.owned=[];S.worn=[];startGame();};
 async function startGame(){S.room=2;loadCop();if(cg){scene.remove(cg.root);cg=null;}camera.clearViewOffset();resize();preloadBar();
  if(S.room===2&&!BAR&&barP){show(null);$('#fadeLv').textContent='Loading the Billy Club…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');fadeGuy();await Promise.race([barP,sleep(90000)]);}
- if(!COP&&copP){show(null);$('#fadeLv').textContent='Loading the boys…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');fadeGuy();await Promise.race([copP,sleep(60000)]);}mode='game';show(null);$('#hud').classList.add('on');setCash(S.cash);
+ if(copP&&!copP0Done){show(null);$('#fadeLv').textContent='Loading the boys…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');fadeGuy();await Promise.race([copP,sleep(60000)]);}mode='game';show(null);$('#hud').classList.add('on');setCash(S.cash);
  player=null;loadRoom(S.room);updPortrait();save();Music.start();
- $('#fadeLv').textContent='Level 1';$('#fadeNm').textContent=ROOMS[S.room].name;$('#fade').classList.add('on');setTimeout(()=>$('#fade').classList.remove('on'),1600);
+ $('#fadeLv').textContent='Level 1';$('#fadeNm').textContent=ROOMS[S.room].name;$('#fade').classList.add('on');fadeGuy();setTimeout(()=>$('#fade').classList.remove('on'),1600);
  setTimeout(()=>toast('NEW QUEST',ROOMS[S.room].quests[qd().findIndex(x=>!x)>=0?qd().findIndex(x=>!x):0].t),1800);}
 })();
 </script>
