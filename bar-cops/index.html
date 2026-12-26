@@ -378,6 +378,7 @@ window.COP_URL=window.COP_URL||(JSD+"bar-cops/cop.glb");
 window.GUY_URL=window.GUY_URL||(JSD+"bar-cops/loadguy.glb");
 window.GUS_URL=window.GUS_URL||(JSD+"bar-cops/gus.glb");
 window.CHET_URL=window.CHET_URL||(JSD+"bar-cops/chet.glb");
+window.BUCK_URL=window.BUCK_URL||(JSD+"bar-cops/buck.glb");
 window.altUrl=u=>window.JSD&&u.indexOf(window.JSD)===0?(u.slice(window.JSD.length).indexOf("bar-cops/")===0?u.slice(window.JSD.length+9):"../"+u.slice(window.JSD.length)):null;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -484,7 +485,7 @@ const NPCS=[
  // ROOM 2 — RUFF HAUS
  {id:'buck',room:2,name:'Buck',title:'Go-go dancer',pos:[-3.2,-5.4],y:.42,ry:.4,likes:['charm','stamina'],dcAdj:0,range:3.4,anim:'dance',
   keys:['dance','music','move','night','watch','show','beat','all'],
-  look:{model:'gus',hat:'muir',briefs:true,muscle:.85,weight:.15,skin:SKINS[0],hair:HAIRS[3],stache:false,bigboots:true},
+  look:{model:'buck',hat:'muir',briefs:true,muscle:.85,weight:.15,skin:SKINS[0],hair:HAIRS[3],stache:false,bigboots:true},
   amb:['Tips go in the boot.','Eyes up here. Or don\'t.','This song again?!','I can do this all night.','Somebody play Club Motorcycle!'],
   talk:[['Aw, you\'re sweet.','Most guys just stare.','You actually said something.'],['Come back at closing.','I\'ll show you the real moves.']],
   brush:['I\'m working, honey.','Tip first.','Keep watching. Don\'t talk.'],pol:['BUCK ON STAGE','BUCK — TIPS IN THE BOOT','BUCK — ENCORE']},
@@ -759,7 +760,7 @@ function skClone(src){const clone=src.clone(),sm=new Map(),cm=new Map();parallel
 function prepCop(gl){const src=gl.scene;src.updateMatrixWorld(true);
  const meshes=[];src.traverse(o=>{if(o.isSkinnedMesh)meshes.push(o);});
  const clips={};for(const c0 of gl.animations){const c=c0.clone();for(const tr of c.tracks){if(/Hips\.position$/.test(tr.name)){const v=tr.values,L=v.length;const f0=[v[0],v[1],v[2]],fl=[v[L-3],v[L-2],v[L-1]];const rng=[0,1,2].map(a=>{let lo=1e9,hi=-1e9;for(let i=a;i<L;i+=3){if(v[i]<lo)lo=v[i];if(v[i]>hi)hi=v[i];}return hi-lo;});const dr=[0,1,2].map(a=>Math.abs(fl[a]-f0[a])),md=Math.max(...dr),mr=Math.max(...rng);if(md>1e-4&&md>.2*mr)for(let a=0;a<3;a++)if(dr[a]>.25*md)for(let i=a;i<L;i+=3)v[i]=f0[a];}}
-  const n=c.name.toLowerCase();const key=(n.includes('idle')||n.includes('listen'))?'idle':n.includes('walk')?'walk':n.includes('danc')?'dance':n.includes('kiss')?'kiss':n.includes('drink')?'drink':n;clips[key]=c;}
+  const n=c.name.toLowerCase();const key=(n.includes('idle')||n.includes('listen'))?'idle':n.includes('walk')?'walk':n.includes('danc')?'dance':n.includes('kiss')?'kiss':n.includes('drink')?'drink':n;{let k=key,i=2;while(clips[k])k=key+(i++);clips[k]=c;}}
  if(!clips.idle)clips.idle=Object.values(clips)[0];
  /* measure the real standing height from the skeleton in its Idle pose (the mesh's bind box can be in different units) */
  let minY=Infinity,maxY=-Infinity;try{const mx=new THREE.AnimationMixer(src),a=mx.clipAction(clips.idle);a.play();mx.update(0);src.updateMatrixWorld(true);const v=new THREE.Vector3();
@@ -802,7 +803,7 @@ function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({col
  for(let i=0;i<8;i++){const t=i/8*Math.PI*2;for(const y of [-.018,.018]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),st);s.position.set(Math.cos(t)*.064,y,Math.sin(t)*.064);g.add(s);}}
  g.traverse(x=>{if(x.isMesh)x.frustumCulled=false;});return g;}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
- const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}copP0Done=false;const xp=COP?Promise.all([loadXModel('gus',window.GUS_URL||'gus.glb'),loadXModel('chet',window.CHET_URL||'chet.glb')]):Promise.resolve();Promise.race([xp,sleep(45000)]).then(()=>{copP0Done=true;res(COP);});},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
+ const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}copP0Done=false;const xp=COP?Promise.all([loadXModel('gus',window.GUS_URL||'gus.glb'),loadXModel('chet',window.CHET_URL||'chet.glb'),loadXModel('buck',window.BUCK_URL||'buck.glb')]):Promise.resolve();Promise.race([xp,sleep(45000)]).then(()=>{copP0Done=true;res(COP);});},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});return copP;}
 /* guys with their own models (Meshy + Mixamo rig); everyone else is the cop */
 const XMODELS={};
 function loadXModel(id,u){return new Promise(res=>{const go=(url,again)=>new THREE.GLTFLoader().load(url,gl=>{try{XMODELS[id]=prepCop(gl);}catch(e){console.warn('model '+id,e);}res();},undefined,e=>{const a=again&&window.altUrl&&altUrl(url);if(a){go(a,false);return;}console.warn('model '+id+' failed',e);res();});go(u,true);});}
@@ -820,6 +821,8 @@ function makeCop(o){o=o||{};const MD=(o.model&&XMODELS[o.model])||COP;const root
 function animCop(g,dt,instant){let want=MODECLIP[g.mode]||'idle';
  /* guys like Chet stand idle, then take a drink with a beer in his hand, then back to idle */
  if(g.cycle&&g.mode==='hold'){g.cyT+=instant?0:dt;const D=g.acts.drink?g.acts.drink.getClip().duration:8,I=7;want=(g.cyT%(I+D))<I?'idle':'drink';}
+ /* guys with two dances (Buck): each dance plays twice, then the other one */
+ if(g.mode==='dance'&&g.acts.dance&&g.acts.dance2){g.dT=(g.dT||0)+(instant?0:dt);const a=g.acts.dance.getClip().duration*2,b=g.acts.dance2.getClip().duration*2;want=(g.dT%(a+b))<a?'dance':'dance2';}
  if(!g.acts[want])want='idle';
  if(g.cycle){const wantMug=want==='drink';if(wantMug&&!g.mug){g.mug=BEER.attach(g);g.mug.rotateY(Math.PI);}else if(!wantMug&&g.mug){if(g.mug.parent)g.mug.parent.remove(g.mug);g.mug=null;}}
  if(want!==g.cur_){const nA=g.acts[want],oA=g.cur_?g.acts[g.cur_]:null;
