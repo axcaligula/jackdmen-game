@@ -381,7 +381,8 @@ window.GUY_URL=window.GUY_URL||at(W,"bar-cops/loadguy.glb");
 window.GUS_URL=window.GUS_URL||at(W,"bar-cops/gus.glb");
 window.CHET_URL=window.CHET_URL||at(W,"bar-cops/chet.glb");
 window.BUCK_URL=window.BUCK_URL||at(W,"bar-cops/buck.glb");
-window.MAIN_URL=window.MAIN_URL||at("b2464f34d5e13e56d5a51eb4c4dd4dfe1af85151","bar-cops/main.glb");})();
+window.MAIN_URL=window.MAIN_URL||at("b2464f34d5e13e56d5a51eb4c4dd4dfe1af85151","bar-cops/main.glb");
+window.ISAIAH_URL=window.ISAIAH_URL||at("c230adc3a552d8a13cf1376ed7df2ce106489631","bar-cops/isaiah.glb");})();
 window.altUrl=u=>{const m=/jackdmen-game@[0-9a-f]+\/(.*)$/.exec(u||"");if(!m)return null;return m[1].indexOf("bar-cops/")===0?m[1].slice(9):"../"+m[1];};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -506,7 +507,7 @@ const NPCS=[
   brush:['Nah bro.','Come back after leg day.','I\'m busy. Flexing.'],pol:['CHET — POST-WORKOUT','CHET — CHEST DAY','CHET — BIKINI BEACH SELFIE']},
  {id:'isaiah',room:2,name:'Isaiah',title:'The quiet one',pos:[2.8,-6],ry:-.4,likes:['grit','charm'],dcAdj:1,
   keys:['real','honest','deep','quiet','soul','true','art','eyes'],
-  look:{muscle:.8,weight:.3,skin:SKINS[4],hair:HAIRS[0],style:'dreads',beard:true,stache:true,pants:'#33415a'},
+  look:{model:'isaiah',muscle:.8,weight:.3,skin:SKINS[4],hair:HAIRS[0],style:'dreads',beard:true,stache:true,pants:'#33415a'},
   amb:['...','Loud in here tonight.','I\'m just watching.','Say something real.','Everybody\'s performing.'],
   talk:[['That was honest. I respect it.','Most guys in here are a costume.','You\'re not.'],['The Sheriff\'s just a man with a good hat.','Don\'t let him rattle you.']],
   brush:['Hm.','Try again. Mean it this time.','No.'],pol:['ISAIAH — QUIET','ISAIAH BY THE WALL','ISAIAH — FOR REAL']},
@@ -806,7 +807,7 @@ function makeCuff(){const g=new THREE.Group(),lm=new THREE.MeshToonMaterial({col
  for(let i=0;i<8;i++){const t=i/8*Math.PI*2;for(const y of [-.018,.018]){const s=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),st);s.position.set(Math.cos(t)*.064,y,Math.sin(t)*.064);g.add(s);}}
  g.traverse(x=>{if(x.isMesh)x.frustumCulled=false;});return g;}
 function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{if(!THREE.GLTFLoader){copStat='failed: loader missing';res(null);return;}
- const xp0=Promise.all([loadXModel('gus',window.GUS_URL||'gus.glb'),loadXModel('chet',window.CHET_URL||'chet.glb'),loadXModel('buck',window.BUCK_URL||'buck.glb'),loadXModel('main',window.MAIN_URL||'main.glb')]);
+ const xp0=Promise.all([loadXModel('gus',window.GUS_URL||'gus.glb'),loadXModel('chet',window.CHET_URL||'chet.glb'),loadXModel('buck',window.BUCK_URL||'buck.glb'),loadXModel('main',window.MAIN_URL||'main.glb'),loadXModel('isaiah',window.ISAIAH_URL||'isaiah.glb')]);
  const cu=window.COP_URL||'cop.glb';const tryCop=(u,again)=>new THREE.GLTFLoader().load(u,gl=>{try{COP=prepCop(gl);copStat='loaded';}catch(e){console.error(e);COP=null;copStat='failed: '+(e&&e.message||e);}copP0Done=false;const xp=COP?xp0:Promise.resolve();Promise.race([xp,sleep(45000)]).then(()=>{copP0Done=true;res(COP);});},x=>{try{if(x&&x.total){const el=document.getElementById('fadeLv');if(el&&/boys/i.test(el.textContent))el.textContent='Loading the boys… '+Math.round(x.loaded/x.total*100)+'%';}}catch(_){}},e=>{const a=again&&window.altUrl&&altUrl(u);if(a){console.warn('mirror failed, trying GitHub Pages');tryCop(a,false);return;}console.error(e);copStat='failed to load cop.glb';res(null);});tryCop(cu,true);});
  /* if the guys took too long and the game started with the stand-ins, swap the real ones in when they arrive */
  copP.then(c=>{if(c&&mode==='game'&&player&&!player.cop&&!busy&&!dooring&&!DLG.on){const p=player.root.position.clone(),ry=player.root.rotation.y;loadRoom(S.room);buildPlayer();player.root.position.copy(p);player.root.rotation.y=ry;updPortrait&&updPortrait();}});
