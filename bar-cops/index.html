@@ -16,7 +16,7 @@
    LAYOUT: full-screen canvas; portrait card + joystick bottom-left, eye/hand right, cash top-right, quest top-centre */
 :root{--blue:#3a56d4;--blue2:#2a3fa8;--deep:#141b47;--yel:#f5c518;--grn:#2fae4a;--ink:#0b0d18;--glow:#3d8be0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:#fff;font:16px/1.4 Archivo,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none;background:var(--deep);color:#fff;font:16px/1.4 Archivo,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .imp{font-family:Impact,Anton,'Arial Narrow',sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.01em;font-weight:400}
 .screen{position:fixed;inset:0;display:none;z-index:20;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
@@ -383,7 +383,7 @@ window.CHET_URL=window.CHET_URL||at(W,"bar-cops/chet.glb");
 window.BUCK_URL=window.BUCK_URL||at(W,"bar-cops/buck.glb");
 window.TITAN_URL=window.TITAN_URL||at("d2c5ff28fe4d54c7dd3e2ac7055ca879e3bdd85a","bar-cops/titan.glb");
 window.DOOR_URL=window.DOOR_URL||at("d2c5ff28fe4d54c7dd3e2ac7055ca879e3bdd85a","bar-cops/door.glb");
-window.GEAR_URL=window.GEAR_URL||at("e0c851023df26ff0727c87ca5bb0b5377bd3bfb1","bar-cops/gear.glb");
+window.GEAR_URL=window.GEAR_URL||at("d7ce0de8ffd5df682c3de1742bb4d92b99a8090b","bar-cops/gear.glb");
 window.ISAIAH_URL=window.ISAIAH_URL||at("e0c851023df26ff0727c87ca5bb0b5377bd3bfb1","bar-cops/isaiah.glb");})();
 window.altUrl=u=>{const m=/jackdmen-game@[0-9a-f]+\/(.*)$/.exec(u||"");if(!m)return null;return m[1].indexOf("bar-cops/")===0?m[1].slice(9):"../"+m[1];};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -648,7 +648,10 @@ Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:
 scene.add(sun,sun.target);
 const snapR=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); snapR.setSize(320,320); snapR.outputEncoding=THREE.sRGBEncoding;
 const snapCam=new THREE.PerspectiveCamera(34,1,.05,60);camera.layers.enable(1);snapCam.layers.enable(1);
-function resize(){ renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1?64:50; camera.updateProjectionMatrix(); }
+/* phones: never let the page drift up/down under the browser bars (it was hiding the money + buttons) */
+const pinView=()=>{if(scrollX||scrollY)scrollTo(0,0);if(document.scrollingElement&&document.scrollingElement.scrollTop)document.scrollingElement.scrollTop=0;};
+addEventListener('scroll',pinView,{passive:true});if(window.visualViewport){visualViewport.addEventListener('resize',()=>{pinView();resize();});visualViewport.addEventListener('scroll',pinView);}
+function resize(){ pinView(); renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.fov=camera.aspect<1?64:50; camera.updateProjectionMatrix(); }
 addEventListener('resize',resize); resize();
 
 const MC={};
