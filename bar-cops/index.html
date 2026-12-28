@@ -383,8 +383,8 @@ window.CHET_URL=window.CHET_URL||at(W,"bar-cops/chet.glb");
 window.BUCK_URL=window.BUCK_URL||at(W,"bar-cops/buck.glb");
 window.TITAN_URL=window.TITAN_URL||at("d2c5ff28fe4d54c7dd3e2ac7055ca879e3bdd85a","bar-cops/titan.glb");
 window.DOOR_URL=window.DOOR_URL||at("d2c5ff28fe4d54c7dd3e2ac7055ca879e3bdd85a","bar-cops/door.glb");
-window.GEAR_URL=window.GEAR_URL||at("d2c5ff28fe4d54c7dd3e2ac7055ca879e3bdd85a","bar-cops/gear.glb");
-window.ISAIAH_URL=window.ISAIAH_URL||at("030fad94bf58619556541089006e3c149ec02056","bar-cops/isaiah.glb");})();
+window.GEAR_URL=window.GEAR_URL||at("e0c851023df26ff0727c87ca5bb0b5377bd3bfb1","bar-cops/gear.glb");
+window.ISAIAH_URL=window.ISAIAH_URL||at("e0c851023df26ff0727c87ca5bb0b5377bd3bfb1","bar-cops/isaiah.glb");})();
 window.altUrl=u=>{const m=/jackdmen-game@[0-9a-f]+\/(.*)$/.exec(u||"");if(!m)return null;return m[1].indexOf("bar-cops/")===0?m[1].slice(9):"../"+m[1];};</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(!window.THREE)document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
@@ -425,7 +425,8 @@ const ITEMS=[
  {id:'gloves',name:'Fingerless Gloves',price:25,fx:{},slot:'gloves',d:'Black leather lifting gloves. Fingers out.'},
  {id:'muir',name:'Muir Cap',price:95,fx:{},slot:'hat',d:'The classic leather cap.'},
  {id:'chaps',name:'Leather Chaps',price:80,fx:{},slot:'chaps',d:'Black leather chaps over your jeans.'},
- {id:'shades',name:'Sunglasses',price:40,fx:{},slot:'eyes',d:'Black shades.'}
+ {id:'shades',name:'Sunglasses',price:40,fx:{},slot:'eyes',d:'Black shades.'},
+ {id:'biker',name:'Biker Jacket',price:120,fx:{},slot:'jacket',d:'Black leather biker jacket.'}
 ];
 const IT=id=>ITEMS.find(i=>i.id===id)||{fx:{},slot:'x'};
 const SLOTN={gloves:'Gloves',hat:'Hat',eyes:'Eyes',chaps:'Chaps',top:'Top',jacket:'Jacket',hands:'Hands',belt:'Belt',pants:'Bottom',feet:'Boots',pocket:'Pocket'};
@@ -822,7 +823,7 @@ function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{
 /* guys with their own models (Meshy + Mixamo rig); everyone else is the cop */
 const XMODELS={};
 /* 3D clothes fitted to Titan (Muir cap, chaps, shades): skinned to his skeleton */
-let GEAR=null;const GEAR_IDS=['muir','chaps','shades'];
+let GEAR=null;const GEAR_IDS=['muir','chaps','shades','biker'];
 function loadGear(u){return new Promise(res=>{const go=(url,again)=>new THREE.GLTFLoader().load(url,gl=>{try{const G={};gl.scene.traverse(o=>{if(o.isMesh){const map=o.material.map||null;if(map)map.encoding=THREE.sRGBEncoding;o.geometry.computeVertexNormals();G[o.name]={geo:o.geometry,map,color:map?0xffffff:o.material.color.getHex()};}});GEAR=G;}catch(e){console.warn('gear',e);}res();},undefined,e=>{const a=again&&window.altUrl&&altUrl(url);if(a){go(a,false);return;}console.warn('gear failed',e);res();});go(u,true);});}
 function addGear(meshes,ids){if(!GEAR||!ids||!ids.length)return;const body=meshes.find(x=>x.isSkinnedMesh);if(!body)return;
  for(const id of ids){const G=GEAR[id];if(!G)continue;const mat=new THREE.MeshToonMaterial({color:G.color,map:G.map,gradientMap:GRAD,skinning:true,side:THREE.DoubleSide});mat.onBeforeCompile=CEL_RIM;
