@@ -344,7 +344,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 <div class="modal" id="mLines"><div class="card"><button class="x" data-close>✕</button><h2 class="imp">Your 3 lines</h2><p id="lockNote"></p><div class="lrow" id="r1"><span class="n">1</span><input class="txt" id="E1" maxlength="60"></div><div class="lrow" id="r2"><span class="n">2</span><input class="txt" id="E2" maxlength="60"></div><div class="lrow" id="r3"><span class="n">3</span><input class="txt" id="E3" maxlength="60"></div><button class="btn" id="saveLines">Save lines</button></div></div>
 <div class="modal" id="mIns"><div class="card"><button class="x" data-close>✕</button><div class="ins"><img id="insImg" alt=""><div><h2 class="imp" id="insName"></h2><p id="insTitle"></p></div></div><div><b>INTO</b><div class="tagl" id="insLikes"></div></div><div><b>PERKS UP AT</b><div class="tagl" id="insKeys"></div></div><p id="insMore"></p></div></div>
 <div class="modal" id="mWard"><div class="card ward"><button class="x" data-close>✕</button><h2 class="imp" id="stName"></h2>
-<div class="wgrid"><div class="wprev"><canvas id="wCan" width="520" height="680"></canvas></div><div class="wcol"><b class="wh">TAP TO PUT ON OR TAKE OFF</b><div class="wit" id="wItems"></div><button class="btn dark" id="wShop" style="font-size:18px;padding:8px 16px">Get more at the shop</button><table class="stt" id="stTable"></table><p id="stOwned"></p></div></div></div></div>
+<div class="wgrid"><div class="wprev"><canvas id="wCan" width="520" height="680"></canvas></div><div class="wcol"><b class="wh">TAP TO PUT ON OR TAKE OFF</b><div class="wit" id="wItems"></div><button class="btn dark" id="wShop" style="font-size:18px;padding:8px 16px">Get more at the shop</button></div></div></div></div>
 <div class="modal" id="mQuests"><div class="card"><button class="x" data-close>✕</button><h2 class="imp">Quests</h2><p id="qNote"></p><ul class="ql" id="qList"></ul></div></div>
 <div class="modal" id="mMusic"><div class="card"><button class="x" data-close>✕</button><h2 class="imp">Music</h2><p id="musNote"></p><label class="btn grn" style="text-align:center">Load "Club Motorcycle"<input type="file" accept="audio/*" id="songFile" hidden></label><button class="btn dark" id="musToggle">Music on</button></div></div>
 <div class="modal" id="mOpt"><div class="card"><button class="x" data-close>✕</button><h2 class="imp">Options</h2>
@@ -421,7 +421,6 @@ const ITEMS=[
  {id:'tank',name:'White Tank',price:15,fx:{},slot:'top',d:'Classic. Ribbed, bright white.'},
  {id:'cuffs',name:'Leather Cuffs',price:30,fx:{},slot:'hands',d:'Black leather wrist cuffs with steel studs.'},
  {id:'boots',name:'Black Boots',price:45,fx:{},slot:'feet',d:'Tall, black, built to last all night.'},
- {id:'jacket',name:'Leather Jacket',price:90,fx:{},slot:'jacket',d:'Smells like a motorcycle.'},
  {id:'gloves',name:'Fingerless Gloves',price:25,fx:{},slot:'gloves',d:'Black leather lifting gloves. Fingers out.'},
  {id:'muir',name:'Muir Cap',price:95,fx:{},slot:'hat',d:'The classic leather cap.'},
  {id:'chaps',name:'Leather Chaps',price:80,fx:{},slot:'chaps',d:'Black leather chaps over your jeans.'},
@@ -579,7 +578,7 @@ const fresh=()=>({name:'Butch',body:{weight:.35,muscle:.75,height:.6,skin:SKINS[
   lines:['Hey. Name\'s Butch.','I work hard and I don\'t quit.','Buy you a drink?'],owned:['jeans','suspenders','tank'],worn:['jeans','suspenders'],room:2,maxRoom:2,album:{},kissed:{},q:{},rs:{},talks:{},done:false});
 let S=fresh();
 const save=()=>{try{localStorage.setItem('jackd_bar_save',JSON.stringify(S))}catch(e){}};
-const loadSave=()=>{try{const s=JSON.parse(localStorage.getItem('jackd_bar_save')||'null');return s&&s.body?s:null}catch(e){return null}};
+const loadSave=()=>{try{const s=JSON.parse(localStorage.getItem('jackd_bar_save')||'null');if(s&&s.body){if((s.owned||[]).includes('jacket')){s.owned=s.owned.filter(x=>x!=='jacket');s.cash=(s.cash||0)+90;}s.worn=(s.worn||[]).filter(x=>x!=='jacket');}return s&&s.body?s:null}catch(e){return null}};
 const stat=k=>8+S.worn.reduce((a,id)=>a+(IT(id).fx[k]||0),0);
 const mod=k=>Math.floor((stat(k)-10)/2);
 const luck=()=>S.luckBase+S.worn.reduce((a,id)=>a+(IT(id).fx.luck||0),0);
@@ -1274,7 +1273,7 @@ function openM(id){$('#'+id).classList.add('on');}
 function closeM(el){el.classList.remove('on');}
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.hasAttribute('data-close'))closeM(m);}));
 function renderShop(){$('#shopGrid').innerHTML=ITEMS.filter(it=>!it.free).map(it=>{const own=S.owned.includes(it.id);const fx=Object.entries(it.fx).map(([k,v])=>'+'+v+' '+(k==='luck'?'Luck':SN[k])).join(', ');
- return `<div class="item ${own?'own':''}"><h3 class="imp">${esc(it.name)}</h3><div class="fx">${esc(fx)}</div><div class="d">${esc(it.d)}</div>${own?'<b>IN YOUR CLOSET</b>':`<button class="btn" data-buy="${it.id}" ${S.cash<it.price?'disabled style="opacity:.5"':''}>$${it.price}</button>`}</div>`;}).join('');}
+ return `<div class="item ${own?'own':''}"><h3 class="imp">${esc(it.name)}</h3><div class="d">${esc(it.d)}</div>${own?'<b>IN YOUR CLOSET</b>':`<button class="btn" data-buy="${it.id}" ${S.cash<it.price?'disabled style="opacity:.5"':''}>$${it.price}</button>`}</div>`;}).join('');}
 $('#shopGrid').addEventListener('click',e=>{const b=e.target.closest('[data-buy]'),w=e.target.closest('[data-wear]');
  if(b){const it=ITEMS.find(i=>i.id===b.dataset.buy);if(S.cash<it.price)return;setCash(S.cash-it.price);S.owned.push(it.id);wear(it.id,true);SFX.kaching();renderShop();qEvent({type:'buy'});save();toast('NEW GEAR',it.name+' — wearing it now. Tap your guy to change.',true);}
  });
@@ -1290,8 +1289,8 @@ function wear(id,forceOn){const it=IT(id);if(wearing(id)&&!forceOn){if(it.slot==
  buildPlayer();updPortrait();if(prevG)prevBuild();if($('#mWard').classList.contains('on'))renderStats();save();qEvent({type:'wear',id});}
 function renderStats(){$('#stName').textContent=S.name;
  const own=S.owned.slice().sort((a,b)=>SLOTO.indexOf(IT(a).slot)-SLOTO.indexOf(IT(b).slot));
- $('#wItems').innerHTML=own.map(id=>{const it=IT(id),fx=Object.entries(it.fx).map(([k,v])=>'+'+v+' '+(k==='luck'?'Luck':SN[k])).join(', ');return `<button class="wi ${wearing(id)?'on':''}" data-w="${id}"><i>${esc(SLOTN[it.slot]||'')}</i>${esc(it.name)}<small>${esc(fx||'looks only')}</small></button>`;}).join('');$('#stTable').innerHTML=STATS.map(([k,n])=>{const m=mod(k);return `<tr><td>${n}</td><td class="r">${stat(k)} (${m>=0?'+':''}${m})</td></tr>`;}).join('')+`<tr><td>Luck</td><td class="r">+${luck()}</td></tr>`;
- $('#stOwned').textContent='Only what you\'re wearing counts toward your stats. One item per spot: picking a new hat swaps the old one.';}
+ $('#wItems').innerHTML=own.map(id=>{const it=IT(id),fx=Object.entries(it.fx).map(([k,v])=>'+'+v+' '+(k==='luck'?'Luck':SN[k])).join(', ');return `<button class="wi ${wearing(id)?'on':''}" data-w="${id}"><i>${esc(SLOTN[it.slot]||'')}</i>${esc(it.name)}</button>`;}).join('');
+}
 $('#wItems').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;SFX.click();wear(b.dataset.w);});
 $('#wShop').onclick=()=>{closeM($('#mWard'));renderShop();openM('mShop');};
 let prevR=null,prevS=null,prevC=null,prevG=null;
