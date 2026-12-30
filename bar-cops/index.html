@@ -825,7 +825,7 @@ function loadCop(){if(copP)return copP;copStat='loading';copP=new Promise(res=>{
 /* guys with their own models (Meshy + Mixamo rig); everyone else is the cop */
 const XMODELS={};
 /* 3D clothes fitted to Titan (Muir cap, chaps, shades): skinned to his skeleton */
-let GEAR=null;const GEAR_IDS=['muir','chaps','shades','biker'];
+let GEAR=null;const GEAR_IDS=['muir','chaps','shades','biker','boots'];
 function loadGear(u){return new Promise(res=>{const go=(url,again)=>new THREE.GLTFLoader().load(url,gl=>{try{const G={};gl.scene.traverse(o=>{if(o.isMesh){const map=o.material.map||null;if(map)map.encoding=THREE.sRGBEncoding;o.geometry.computeVertexNormals();G[o.name]={geo:o.geometry,map,color:map?0xffffff:o.material.color.getHex()};}});GEAR=G;}catch(e){console.warn('gear',e);}res();},undefined,e=>{const a=again&&window.altUrl&&altUrl(url);if(a){go(a,false);return;}console.warn('gear failed',e);res();});go(u,true);});}
 function addGear(meshes,ids){if(!GEAR||!ids||!ids.length)return;const body=meshes.find(x=>x.isSkinnedMesh);if(!body)return;
  for(const id of ids){const G=GEAR[id];if(!G)continue;const mat=new THREE.MeshToonMaterial({color:G.color,map:G.map,gradientMap:GRAD,skinning:true,side:THREE.DoubleSide});mat.onBeforeCompile=CEL_RIM;
@@ -839,7 +839,7 @@ function makeCop(o){o=o||{};const MD=(o.model&&XMODELS[o.model])||COP;const root
  const mixer=new THREE.AnimationMixer(m),acts={};for(const [n,c] of Object.entries(MD.clips)){acts[n]=mixer.clipAction(c);}
  const dummy=new THREE.Object3D();dummy.userData.hand=new THREE.Object3D();
  const meshes=[];m.traverse(x=>{if(x.isMesh)meshes.push(x);});
- const cf=(MD!==COP&&!o.allowCloth)?{}:{tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots,gloves:!!o.gloves};if(cf.tank||cf.jacket||cf.boots||cf.gloves)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
+ const cf=(MD!==COP&&!o.allowCloth)?{}:{tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots&&!(GEAR&&GEAR.boots&&(o.gear||[]).includes('boots')),gloves:!!o.gloves};if(cf.tank||cf.jacket||cf.boots||cf.gloves)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
  addGear(meshes,o.gear);
  if(o.cuffs){m.updateMatrixWorld(true);for(const side of ['Left','Right']){const hb=m.getObjectByName('mixamorig'+side+'Hand');if(!hb)continue;const v=new THREE.Vector3();hb.getWorldScale(v);const s=(1/(v.x||1))*COP_CUFF.s;const c=makeCuff();c.scale.setScalar(s);c.position.set(0,COP_CUFF.y/(v.x||1),0);hb.add(c);}}
  return {cop:true,tagUp:MD!==COP?.3:0,cycle:!!(o.drinkCycle&&MD!==COP),cyT:Math.random()*6,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
