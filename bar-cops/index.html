@@ -1028,7 +1028,7 @@ const BAR_PULL=.5; // how far the counter comes out from the shelves (Blender un
 const BK=1.2; // Blender room scale so it fits the game's guys (~2.1 m tall)
 function buildGlbBar(){const k=BK,g=new THREE.Group();BAR.scale.setScalar(k);BAR.position.y=-0.05*k;g.add(BAR);if(!barEnv)makeEnv();
  addLight(g,0xff1a1a,.7,9*k,0,3.2*k,0.5*k);addLight(g,0x3a4fff,.45,11*k,0,3*k,0);
- const glowSrc=[[0xff1020,-3.0,-5.6,2.0,-2.5,-4.7],[0xff2fa8,3.9,2.9,1.6,3.0,2.9],[0xffd21a,-4.2,4.5,1.9,-3.3,4.5]].map(([c,x,z,y,lx,lz])=>({x,z,b:1.7,l:addLight(g,c,1.7,6.5,lx,y,lz)}));
+ const glowSrc=[[0xff1020,-3.0,-5.6,2.0,-2.5,-4.7,1.7],[0xff2fa8,3.9,2.9,1.6,3.0,2.9,0],[0xffd21a,-4.2,4.5,1.9,-3.3,4.5,0]].map(([c,x,z,y,lx,lz,b])=>({x,z,b,l:b?addLight(g,c,b,6.5,lx,y,lz):{intensity:0}})); // jukebox + pac-man lights off (were washing out Chet)
  const dr=doorMarker(g,1.95*k,-5.84*k,'THE TUNNEL →');
  const C=(x,z,r)=>({x:x*k,z:z*k,r:r*k}),Bx=(x0,x1,z0,z1)=>({x0:x0*k,x1:x1*k,z0:z0*k,z1:z1*k}),N=(x,z,y,ry)=>[x*k,z*k,y*k,ry];
  return {g,glb:true,W:8*k,D:12*k,col:[C(-2.48,-4.92,2.02)],
