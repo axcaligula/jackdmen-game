@@ -350,7 +350,6 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 <div class="modal" id="mOpt"><div class="card"><button class="x" data-close>✕</button><h2 class="imp">Options</h2>
 <div class="field"><b>CHEAT CODE</b><div style="display:flex;gap:8px"><input class="txt" id="cheatIn" maxlength="20" placeholder="Enter code" autocomplete="off"><button class="btn" id="cheatGo" style="font-size:18px;padding:8px 16px">Enter</button></div><p id="cheatMsg" style="margin:0"></p></div>
 <div class="field"><b>ROOMS</b><div class="chips" id="roomPick"></div><p id="barStat" style="margin:0;font-size:14px;color:#c9d6ff;overflow-wrap:anywhere"></p><button class="chip" id="barRetry" hidden>Retry loading the Blender bar</button></div>
-<div class="field"><b>NEON GLOW</b><button class="chip" id="glowTog">Glow: on</button><p style="margin:0;font-size:13px;color:#c9d6ff">Turn off if the game runs slow on your phone.</p></div>
 <button class="btn dark" id="optNew" style="font-size:18px">Start a new game</button></div></div>
 <div class="modal" id="mEnd"><div class="card" style="text-align:center"><img class="logo" data-logo alt="" style="margin:auto;width:180px"><h2 class="imp" style="font-size:54px">You're Jack'd.</h2><p style="font-size:18px;color:#fff">Boots. Brass. Working class.</p><p id="endStats"></p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn grn" id="keep">Keep playing</button><button class="btn dark" id="newGame">New game</button></div></div></div>
 
@@ -1324,7 +1323,7 @@ function cheat(code){if(String(code).trim().toUpperCase()!=='ROSEBUD'){$('#cheat
  S.cheat=true;S.maxRoom=3;S.owned=ITEMS.map(i=>i.id);if(R&&R.door){R.unlocked=true;setDoor();}save();SFX.jackpot();jack('ROSEBUD');toast('ROSEBUD','All rooms and clothes unlocked',true);renderOpt();}
 $('#bOpt').onclick=()=>{renderOpt();const iv=setInterval(()=>{if(!$('#mOpt').classList.contains('on'))return clearInterval(iv);$('#barStat').textContent='Blender bar: '+barStat+' · Cop model: '+copStat;$('#barRetry').hidden=!barStat.startsWith('failed');},500);$('#cheatIn').value='';openM('mOpt');SFX.click();};
 $('#barRetry').onclick=()=>{barP=null;preloadBar();renderOpt();const iv=setInterval(()=>{if(!$('#mOpt').classList.contains('on'))return clearInterval(iv);renderOpt();},500);};
-const updGlowBtn=()=>{$('#glowTog').textContent='Glow: '+(GLOW.on?'on':'off');$('#glowTog').classList.toggle('on',GLOW.on);};$('#glowTog').onclick=()=>{GLOW.on=!GLOW.on;updGlowBtn();SFX.click();};$('#bOpt').addEventListener('click',updGlowBtn);
+
 $('#cheatGo').onclick=()=>cheat($('#cheatIn').value);
 $('#cheatIn').addEventListener('keydown',e=>{if(e.key==='Enter')cheat(e.target.value);});
 $('#roomPick').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||busy)return;const i=+b.dataset.r;closeM($('#mOpt'));if(i!==S.room)goRoom(i);};
@@ -1396,7 +1395,7 @@ async function goRoom(i){dooring=true;SFX.door();clearBubs();if(tagEl){tagEl.rem
 /* ================= INK OUTLINES (post pass: black lines where depth or surface direction jumps) ================= */
 
 /* ===== GLOW: bright pixels bleed light (bloom) ===== */
-const GLOW={on:!IS_MOBILE,k:0,rt1:null,rt2:null,ex:null,bl:null,w:0,h:0,
+const GLOW={on:false,k:0,rt1:null,rt2:null,ex:null,bl:null,w:0,h:0,
  init(){const vs='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
   this.ex=new THREE.ShaderMaterial({uniforms:{t:{value:null},dA:{value:null},dB:{value:null}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t,dA,dB;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(max(c.r,c.g),c.b);float guy=step(0.00002,texture2D(dB,vUv).x-texture2D(dA,vUv).x);gl_FragColor=vec4(c*smoothstep(0.85,1.0,l)*(1.0-guy),1.0);}',depthTest:false,depthWrite:false});
   this.bl=new THREE.ShaderMaterial({uniforms:{t:{value:null},dir:{value:new THREE.Vector2()}},vertexShader:vs,fragmentShader:'varying vec2 vUv;uniform sampler2D t;uniform vec2 dir;void main(){vec3 s=texture2D(t,vUv).rgb*0.227;s+=texture2D(t,vUv+dir*1.38).rgb*0.316;s+=texture2D(t,vUv-dir*1.38).rgb*0.316;s+=texture2D(t,vUv+dir*3.23).rgb*0.07;s+=texture2D(t,vUv-dir*3.23).rgb*0.07;gl_FragColor=vec4(s,1.0);}',depthTest:false,depthWrite:false});},
