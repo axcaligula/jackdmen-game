@@ -289,19 +289,14 @@ input[type=range]::-moz-range-thumb{width:26px;height:36px;border-radius:10px;ba
 
 <!-- CREATOR -->
 <section id="creator" class="screen">
-  <div class="head"><img data-logo alt=""><h1 class="imp">Design your<br>dream leatherman!</h1></div>
+  <div class="head"><img data-logo alt=""><h1 class="imp">Make your<br>leatherman!</h1></div>
   <div class="panel">
-    <div class="srow"><svg viewBox="0 0 44 44"><use href="#ic-thin"/></svg><input type="range" id="sW" min="0" max="100" value="35" aria-label="Weight"><svg viewBox="0 0 44 44"><use href="#ic-fat"/></svg></div>
-    <div class="srow"><svg viewBox="0 0 44 44"><use href="#ic-thin"/></svg><input type="range" id="sM" min="0" max="100" value="75" aria-label="Muscle"><svg viewBox="0 0 44 44"><use href="#ic-flex"/></svg></div>
-    <div class="srow"><svg viewBox="0 0 44 44"><use href="#ic-short"/></svg><input type="range" id="sH" min="0" max="100" value="60" aria-label="Height"><svg viewBox="0 0 44 44"><use href="#ic-tall"/></svg></div>
-    <div class="srow"><svg viewBox="0 0 44 44"><use href="#ic-d3"/></svg><input type="range" id="sL" min="0" max="2" step="1" value="1" aria-label="Luck"><svg viewBox="0 0 44 44"><use href="#ic-d5"/></svg></div>
-    <div class="field"><b>LUCK <span id="luckTxt"></span></b></div>
-    <div class="field"><b>NAME</b><input class="txt" id="cName" maxlength="16" value="Butch"></div>
+    <div class="field"><b>HEIGHT</b></div>
+    <div class="srow"><svg viewBox="0 0 44 44"><use href="#ic-short"/></svg><input type="range" id="sH" min="0" max="4" step="1" value="2" aria-label="Height"><svg viewBox="0 0 44 44"><use href="#ic-tall"/></svg></div>
     <div class="field"><b>SKIN</b><div class="chips" id="cSkin"></div></div>
-    <div class="field"><b>HAIR</b><div class="chips" id="cHair"></div><div class="chips" id="cStyle"></div></div>
-    <div class="field"><b>FACE</b><div class="chips" id="cFace"></div></div>
-    <div class="field"><b>STARTING LOOK</b><div class="chips" id="cOut"></div></div>
-    <button class="btn" id="toLines">Next: your 3 lines</button>
+    <div class="field"><b>HAIR COLOR</b><div class="chips" id="cHair"></div></div>
+    <div class="field"><b>NAME</b><input class="txt" id="cName" maxlength="16" value="Butch"></div>
+    <button class="btn" id="toLines">Walk into the bar</button>
   </div>
 </section>
 
@@ -380,7 +375,7 @@ window.GUY_URL=window.GUY_URL||at(W,"bar-cops/loadguy.glb");
 window.GUS_URL=window.GUS_URL||at("d2c5ff28fe4d54c7dd3e2ac7055ca879e3bdd85a","bar-cops/gus.glb");
 window.CHET_URL=window.CHET_URL||at(W,"bar-cops/chet.glb");
 window.BUCK_URL=window.BUCK_URL||at(W,"bar-cops/buck.glb");
-window.TITAN_URL=window.TITAN_URL||at("aee100fe75ba390293166aa4f1e10817336bba4c","bar-cops/titan.glb");
+window.TITAN_URL=window.TITAN_URL||at("5545736cc5aeff752479d07d52c3ccd586c66543","bar-cops/titan.glb");
 window.DOOR_URL=window.DOOR_URL||at("d2c5ff28fe4d54c7dd3e2ac7055ca879e3bdd85a","bar-cops/door.glb");
 window.GEAR_URL=window.GEAR_URL||at("4484c35727f97aa57f9c52276ce24aadaf3358cb","bar-cops/gear.glb");
 window.ISAIAH_URL=window.ISAIAH_URL||at("e0c851023df26ff0727c87ca5bb0b5377bd3bfb1","bar-cops/isaiah.glb");})();
@@ -429,8 +424,8 @@ const ITEMS=[
 const IT=id=>ITEMS.find(i=>i.id===id)||{fx:{},slot:'x'};
 const SLOTN={gloves:'Gloves',hat:'Hat',eyes:'Eyes',chaps:'Chaps',top:'Top',jacket:'Jacket',hands:'Hands',belt:'Belt',pants:'Bottom',feet:'Boots',pocket:'Pocket'};
 const SLOTO=Object.keys(SLOTN);
-const SKINS=['#f1c9a5','#d9a27a','#b87a52','#8a5636','#5a3622'];
-const HAIRS=['#1a1310','#4a2f1d','#d8b25a','#a8461f','#9a9a9a'];
+const SKINS=['#f8d2ae','#efaa70','#c98a5a','#94603e','#5e3a28'];
+const HAIRS=['#17110e','#503128','#d8b25a','#a8461f','#9a9a9a'];
 
 const ROOMS=[
  {name:'The Shaft',dc:9,next:'Topside',quests:[
@@ -573,7 +568,7 @@ const DOOR_GUY={id:'door',room:2,name:'Door Guy',title:'',blocker:true,open:'Tun
 const TOTAL_POLS=NPCS.reduce((a,n)=>a+n.pol.length,0);
 
 /* ================= STATE ================= */
-const fresh=()=>({name:'Butch',body:{weight:.35,muscle:.75,height:.6,skin:SKINS[1],hair:HAIRS[0],style:'short',face:'stache',outfit:'suspenders'},luckBase:1,cash:0,
+const fresh=()=>({name:'Butch',body:{cv:1,weight:.35,muscle:.75,height:.5,skin:SKINS[1],hair:HAIRS[1],style:'short',face:'stache',outfit:'suspenders'},luckBase:1,cash:0,
   lines:['Hey. Name\'s Butch.','I work hard and I don\'t quit.','Buy you a drink?'],owned:['jeans','suspenders','tank'],worn:['jeans','suspenders'],room:2,maxRoom:2,album:{},kissed:{},q:{},rs:{},talks:{},done:false});
 let S=fresh();
 const save=()=>{try{localStorage.setItem('jackd_bar_save',JSON.stringify(S))}catch(e){}};
@@ -582,7 +577,7 @@ const stat=k=>8+S.worn.reduce((a,id)=>a+(IT(id).fx[k]||0),0);
 const mod=k=>Math.floor((stat(k)-10)/2);
 const luck=()=>S.luckBase+S.worn.reduce((a,id)=>a+(IT(id).fx.luck||0),0);
 const wearing=id=>S.worn.includes(id);
-function migrate(s){s=migrate0(s);const ok=id=>ITEMS.some(i=>i.id===id);s.owned=(s.owned||[]).filter(ok);s.worn=(s.worn||[]).filter(ok);return s;}
+function migrate(s){s=migrate0(s);if(s.body&&!s.body.cv){s.body.cv=1;s.body.height=.5;s.body.skin=SKINS[1];s.body.hair=HAIRS[1];}const ok=id=>ITEMS.some(i=>i.id===id);s.owned=(s.owned||[]).filter(ok);s.worn=(s.worn||[]).filter(ok);return s;}
 function migrate0(s){if(!s.kissed)s.kissed={};for(const k_ of Object.keys(s.album||{}))if(k_.startsWith('shadow'))delete s.album[k_];for(const k_ of Object.keys(s.kissed))if(k_.startsWith('shadow'))delete s.kissed[k_];if(!s.worn){const own=s.owned||[];s.owned=[...new Set(['jeans','suspenders','tank',...own])];s.worn=['jeans'];if(s.body.outfit&&s.body.outfit!=='none')s.worn.push(s.body.outfit);
  own.forEach(id=>{const it=IT(id);if(it.slot==='x'||(it.slot==='hat'&&id!==s.hat))return;s.worn=s.worn.filter(x=>IT(x).slot!==it.slot);s.worn.push(id);});}return s;}
 const editable=i=>S.cheat||S.room>=2?true:S.room===1?i>=1:i===2;
@@ -802,10 +797,19 @@ function clothMap(o){const g=o.geometry,pos=g.attributes.position,si=g.attribute
   a[i*4]=tank?1:0;a[i*4+1]=jacket?1:0;a[i*4+2]=y<bootY?1:0;a[i*4+3]=w[4]>.5?1:0;}
  g.setAttribute('cloth',new THREE.BufferAttribute(a,4));}
 /* shader: paint the clothing over the skin texture (flags baked in, one small program per outfit) */
-function clothMat(base,f){const m=base.clone();const key=(f.tank?'T':'')+(f.jacket?'J':'')+(f.boots?'B':'')+(f.gloves?'G':'');
+/* player skin + hair color: Titan's texture is flat-painted, so warm bright texels are skin and warm dark ones are hair/beard */
+const TINT_GLSL=`{ vec3 sc=pow(max(diffuseColor.rgb,vec3(0.0)),vec3(1.0/2.2)); float mx=max(sc.r,max(sc.g,sc.b)),mn=min(sc.r,min(sc.g,sc.b)); float sat=(mx-mn)/max(mx,1e-4);
+  float warm=step(sc.g,sc.r+0.001)*step(sc.b,sc.g+0.03); float l=dot(sc,vec3(0.3,0.59,0.11));
+  float mS=warm*step(0.22,sat)*step(0.55,mx); float mH=warm*step(0.12,sat)*step(0.07,mx)*(1.0-step(0.52,mx));
+  vec3 o=sc; o=mix(o,clamp(tSkin*(l/0.737),0.0,1.0),mS); o=mix(o,clamp(tHair*(l/0.226),0.0,1.0),mH);
+  diffuseColor.rgb=pow(o,vec3(2.2)); }`;
+function clothMat(base,f,noCloth){if(noCloth)f=Object.assign({},f,{tank:false,jacket:false,boots:false,gloves:false});const m=base.clone();const key=(f.tank?'T':'')+(f.jacket?'J':'')+(f.boots?'B':'')+(f.gloves?'G':'')+(f.tint?'S':'')+(noCloth?'n':'');
+ const tSk=f.tint?new THREE.Color(f.tint.skin):null,tHr=f.tint?new THREE.Color(f.tint.hair):null;
  m.onBeforeCompile=sh=>{CEL_RIM(sh);
-  sh.vertexShader='attribute vec4 cloth;\nvarying vec4 vCloth;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth=cloth;');
-  sh.fragmentShader='varying vec4 vCloth;\nfloat leather=0.0;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  if(f.tint){sh.uniforms.tSkin={value:tSk};sh.uniforms.tHair={value:tHr};}
+  sh.vertexShader=(noCloth?'varying vec4 vCloth;\n':'attribute vec4 cloth;\nvarying vec4 vCloth;\n')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(noCloth?'vCloth=vec4(0.0);':'vCloth=cloth;'));
+  sh.fragmentShader='varying vec4 vCloth;\nfloat leather=0.0;\n'+(f.tint?'uniform vec3 tSkin;\nuniform vec3 tHair;\n':'')+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ ${f.tint?TINT_GLSL:''}
  { float mJ=${f.jacket?'step(0.5,vCloth.y)':'0.0'}; float mB=${f.boots?'step(0.5,vCloth.z)':'0.0'}; float mT=${f.tank?'step(0.5,vCloth.x)':'0.0'}*(1.0-mJ);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.86,0.86,0.83),mT); leather=max(max(mJ,mB),${f.gloves?'step(0.5,vCloth.w)':'0.0'}); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.028,0.026,0.03),leather); }`)
    .replace('#include <tonemapping_fragment>','{ float sp=dot(normalize(normal),normalize(vec3(0.35,0.75,0.55))); gl_FragColor.rgb+=leather*step(0.9,sp)*vec3(0.14,0.14,0.17); }\n#include <tonemapping_fragment>');};
@@ -833,12 +837,12 @@ function loadXModel(id,u){return new Promise(res=>{const go=(url,again)=>new THR
 const COP_CUFF={s:1,y:-.02};
 const MODECLIP={walk:'walk',dance:'dance',kiss:'kiss',hold:'drink',pull:'idle',flex:'idle',cross:'idle',idle:'idle'};
 function makeCop(o){o=o||{};const MD=(o.model&&XMODELS[o.model])||COP;const root=new THREE.Group(),body=new THREE.Group();root.add(body);
- const hs=.97+(o.height!=null?o.height:.5)*.06;body.scale.setScalar(hs);
+ const hs=o.hScale||(.97+(o.height!=null?o.height:.5)*.06);body.scale.setScalar(hs);
  const m=skClone(MD.scene);m.scale.multiplyScalar(MD.k);m.position.y+=MD.yOff;body.add(m);
  const mixer=new THREE.AnimationMixer(m),acts={};for(const [n,c] of Object.entries(MD.clips)){acts[n]=mixer.clipAction(c);}
  const dummy=new THREE.Object3D();dummy.userData.hand=new THREE.Object3D();
  const meshes=[];m.traverse(x=>{if(x.isMesh)meshes.push(x);});
- const cf=(MD!==COP&&!o.allowCloth)?{}:{tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots&&!(GEAR&&GEAR.boots&&(o.gear||[]).includes('boots')),gloves:!!o.gloves};if(cf.tank||cf.jacket||cf.boots||cf.gloves)for(const x of meshes)if(x.isSkinnedMesh&&x.geometry.attributes.cloth)x.material=clothMat(x.material,cf);
+ const cf=(MD!==COP&&!o.allowCloth)?{}:{tank:o.top==='tank',jacket:!!o.jacket,boots:!!o.bigboots&&!(GEAR&&GEAR.boots&&(o.gear||[]).includes('boots')),gloves:!!o.gloves,tint:(o.allowCloth&&o.tint)||null};if(cf.tank||cf.jacket||cf.boots||cf.gloves||cf.tint)for(const x of meshes)if(x.isSkinnedMesh&&(x.geometry.attributes.cloth||cf.tint))x.material=clothMat(x.material,cf,!x.geometry.attributes.cloth);
  addGear(meshes,o.gear);
  if(o.cuffs){m.updateMatrixWorld(true);for(const side of ['Left','Right']){const hb=m.getObjectByName('mixamorig'+side+'Hand');if(!hb)continue;const v=new THREE.Vector3();hb.getWorldScale(v);const s=(1/(v.x||1))*COP_CUFF.s;const c=makeCuff();c.scale.setScalar(s);c.position.set(0,COP_CUFF.y/(v.x||1),0);hb.add(c);}}
  return {cop:true,tagUp:MD!==COP?.3:0,cycle:!!(o.drinkCycle&&MD!==COP),cyT:Math.random()*6,meshes,root,body,P:{head:new THREE.Object3D(),armR:dummy,armL:dummy},o,h:hs,phase:0,mode:'idle',armOut:0,seed:Math.random()*10,mixer,acts,cur_:null,first:true};}
@@ -1042,7 +1046,7 @@ const ringP=mesh(new THREE.RingGeometry(.42,.56,32),new THREE.MeshBasicMaterial(
 const ringT=mesh(new THREE.RingGeometry(.5,.62,32),new THREE.MeshBasicMaterial({color:0xf5c518,transparent:true,opacity:.9,side:THREE.DoubleSide}),0,.04,0,false);ringT.rotation.x=-Math.PI/2;ringT.visible=false;
 
 function playerLook(){const b=S.body,ow=wearing,cr=mode!=='game';const hat=S.worn.find(id=>IT(id).slot==='hat')||null;
- return {skin:b.skin,hair:b.hair,weight:b.weight,muscle:b.muscle,height:b.height,style:b.style,stache:b.face==='stache'||b.face==='both',beard:b.face==='beard'||b.face==='both',
+ return {tint:{skin:b.skin,hair:b.hair},hScale:[.92,.96,1,1.04,1.08][Math.max(0,Math.min(4,Math.round((b.height==null?.5:b.height)*4)))],skin:b.skin,hair:b.hair,weight:b.weight,muscle:b.muscle,height:b.height,style:b.style,stache:b.face==='stache'||b.face==='both',beard:b.face==='beard'||b.face==='both',
   top:cr?(b.outfit==='tank'?'tank':b.outfit==='suspenders'?'suspenders':'none'):(ow('tank')?'tank':ow('suspenders')?'suspenders':'none'),topColor:'#f0ede4',pants:'#3d5c8c',towel:!cr&&ow('towel'),hat:cr?null:hat,hatColor:'#f2c21a',glasses:ow('shades'),harness:ow('harness'),jacket:ow('jacket'),gloves:ow('gloves'),buckle:ow('buckle'),bigboots:ow('boots'),cuffs:ow('cuffs')};}
 function buildPlayer(){const old=player;const g=makeGuy(Object.assign(playerLook(),{model:'titan',allowCloth:true,gear:(S.worn||[]).filter(id=>GEAR_IDS.includes(id))}));if(old){g.root.position.copy(old.root.position);g.root.rotation.y=old.root.rotation.y;scene.remove(old.root);}player=g;scene.add(g.root);g.root.add(ringP);}
 
@@ -1537,22 +1541,18 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 function chips(el,opts,get,set){el.innerHTML=opts.map(([v,l,c])=>c?`<button class="sw ${get()===v?'on':''}" data-v="${v}" style="background:${c}" aria-label="${l}"></button>`:`<button class="chip ${get()===v?'on':''}" data-v="${v}">${l}</button>`).join('');
  el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;set(b.dataset.v);chips(el,opts,get,set);creatorPlayer();SFX.click();};}
 function setupCreator(){const b=S.body;
- $('#sW').value=b.weight*100;$('#sM').value=b.muscle*100;$('#sH').value=b.height*100;$('#sL').value=S.luckBase;$('#cName').value=S.name;
- const lt=()=>{$('#luckTxt').textContent=['· low luck, $60 to start','· some luck, $30 to start','· high luck, broke ($0)'][S.luckBase];};lt();
- $('#sW').oninput=e=>{b.weight=e.target.value/100;creatorPlayer();};$('#sM').oninput=e=>{b.muscle=e.target.value/100;creatorPlayer();};$('#sH').oninput=e=>{b.height=e.target.value/100;creatorPlayer();};
- $('#sL').oninput=e=>{S.luckBase=+e.target.value;lt();SFX.tick();};
+ $('#sH').value=Math.round((b.height==null?.5:b.height)*4);$('#cName').value=S.name;
+ $('#sH').oninput=e=>{b.height=e.target.value/4;creatorPlayer();SFX.tick();};
  chips($('#cSkin'),SKINS.map((c,i)=>[c,'Skin '+(i+1),c]),()=>b.skin,v=>b.skin=v);
  chips($('#cHair'),HAIRS.map((c,i)=>[c,'Hair '+(i+1),c]),()=>b.hair,v=>b.hair=v);
- chips($('#cStyle'),[['short','Short'],['flat','Flat top'],['dreads','Dreads'],['bald','Bald']],()=>b.style,v=>b.style=v);
- chips($('#cFace'),[['none','Clean'],['stache','Mustache'],['beard','Beard'],['both','Full beard']],()=>b.face,v=>b.face=v);
- chips($('#cOut'),[['none','Shirtless'],['suspenders','Suspenders'],['tank','White tank']],()=>b.outfit,v=>b.outfit=v);
  buildCreatorScene();creatorPlayer();}
+async function openCreator(){if(copP&&!copP0Done){show('load');await Promise.race([copP,sleep(60000)]);}mode='creator';setupCreator();show('creator');}
 $('#yes').onclick=async()=>{ac();SFX.coin();preloadBar();loadCop();show('load');coin3D();let k=0;const iv=setInterval(()=>{$('#dots').textContent='.'.repeat(1+k++%3);},350);
  await Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),sleep(1500)]);await Promise.all([sleep(2400),coinDone]);await sleep(350);clearInterval(iv);
  const sv=loadSave();if(sv){show('cont');$('#contGo').onclick=()=>{S=migrate(Object.assign(fresh(),sv));S.room=2;startGame();};$('#contNew').onclick=()=>{S=fresh();toLinesScreen();};}
  else{toLinesScreen();}};
-function toLinesScreen(){$('#start').onclick();}
-$('#toLines').onclick=()=>{S.name=($('#cName').value.trim()||'Butch').slice(0,16);S.lines[0]=S.lines[0].replace(/Butch/,S.name);['L1','L2','L3'].forEach((id,i)=>$('#'+id).value=S.lines[i]);show('lines');SFX.click();};
+function toLinesScreen(){openCreator();}
+$('#toLines').onclick=()=>{S.name=($('#cName').value.trim()||'Butch').slice(0,16);S.lines[0]=S.lines[0].replace(/Butch/,S.name);['L1','L2','L3'].forEach((id,i)=>$('#'+id).value=S.lines[i]);SFX.click();$('#start').onclick();};
 $('#start').onclick=()=>{['L1','L2','L3'].forEach((id,i)=>S.lines[i]=$('#'+id).value.trim()||S.lines[i]);S.cash=40;S.room=2;S.maxRoom=2;S.owned=[];S.worn=[];startGame();};
 async function startGame(){S.room=2;loadCop();if(cg){scene.remove(cg.root);cg=null;}camera.clearViewOffset();resize();preloadBar();
  if(S.room===2&&!BAR&&barP){show(null);$('#fadeLv').textContent='Loading the Billy Club…';$('#fadeNm').textContent=ROOMS[2].name;$('#fade').classList.add('on');fadeGuy();await Promise.race([barP,sleep(90000)]);}
